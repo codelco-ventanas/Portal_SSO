@@ -316,7 +316,20 @@ body{
 .app-row-icon .ic,.nav-ind .ic{width:70%;height:70%;}
 
 /* ==== Computador: tarjetas a todo el ancho (mismo aspecto que Incidentes DVEN y MUP) ==== */
-.tri{display:none;}
+.tri,.app-sub-volver{display:none;}
+@keyframes sub-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* boton de sonido, alineado a "Aplicaciones disponibles" */
+.portal-divider-label{display:flex;align-items:center;justify-content:space-between;}
+.btn-sonido{position:relative;flex-shrink:0;width:30px;height:30px;margin:-9px 0;padding:0;border:0;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;background:#EAF5F7;color:#007C8C;transition:background-color .2s,color .2s;}
+.btn-sonido::after{content:'';position:absolute;inset:-7px;}
+.btn-sonido svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.btn-sonido .no{display:none;}
+.btn-sonido[aria-pressed="false"]{background:#eceef1;color:#80868b;}
+.btn-sonido[aria-pressed="false"] .si{display:none;}
+.btn-sonido[aria-pressed="false"] .no{display:block;}
+.btn-sonido:focus-visible{outline:3px solid #F4AA00;outline-offset:2px;}
+@media (min-width:1000px){.btn-sonido{width:36px;height:36px;margin:-6px 0;}.btn-sonido svg{width:19px;height:19px;}.btn-sonido:hover{background:#0098AA;color:#fff;}}
 @media (min-width:1000px){
   #portal{background:#F6F7F8;}
   .tri{display:flex;position:fixed;top:0;left:0;right:0;height:4px;z-index:45;}
@@ -370,23 +383,26 @@ body{
   .app-row:hover .app-badge-inline,.app-row.resaltada .app-badge-inline{background:#fff;border-color:#E8EBED;color:#5F6B73;}
   .portal-cards .app-row:focus-visible,.app-sub:focus-visible{outline:3px solid #F4AA00;outline-offset:2px;}
 
-  /* Riesgos de Fatalidad: la misma tarjeta se extiende hacia abajo con sus tres accesos */
-  .app-grupo{display:block;position:relative;z-index:8;}
-  .app-grupo > .app-row{border-radius:20px;
-    transition:transform .2s,box-shadow .2s,border-color .2s,border-radius .12s .22s;}
-  .portal-cards .app-grupo > .app-row[aria-expanded="true"]{transform:none;z-index:1;box-shadow:none;border-radius:20px 20px 0 0;border-bottom-color:transparent;
-    transition:transform .1s,box-shadow .2s,border-color .1s,border-radius 0s;}
-  .app-grupo > .app-subs{position:absolute;z-index:2;left:0;right:0;top:calc(100% - 1px);visibility:hidden;
-    background:#fff;border:1px solid #E55302;border-top:0;border-radius:0 0 20px 20px;padding:0 6px;
-    box-shadow:0 22px 32px -12px rgba(28,43,51,.28);
-    transition:max-height .3s var(--emph),opacity .2s .08s var(--std),visibility 0s .3s;}
-  .app-grupo > .app-subs.abierta{visibility:visible;transition:max-height .34s var(--emph),opacity .12s var(--std);}
-  .app-grupo > .app-subs::before{content:'';position:absolute;left:20px;right:20px;top:0;height:1px;background:#E8EBED;}
-  .app-grupo .app-sub:last-child{margin-bottom:6px;}
-  .app-grupo .app-sub:first-child{margin-top:5px;}
-  .app-sub{border-radius:12px;}
-  .app-sub{min-height:46px;padding:8px 14px;gap:10px;}
-  .app-sub + .app-sub::before{left:14px;right:14px;}
+  /* Riesgos de Fatalidad: al presionarla, sus tres accesos ocupan la misma tarjeta (sin cambiar de tamano) */
+  .app-grupo{display:block;position:relative;z-index:2;}
+  .portal-cards .app-grupo > .app-row[aria-expanded="true"]{transform:none;}
+  .app-grupo > .app-row > *{transition:opacity .16s var(--std),visibility 0s 0s;}
+  .app-grupo > .app-row[aria-expanded="true"] > *{opacity:0;visibility:hidden;}
+  .app-grupo > .app-subs{position:absolute;inset:1px;z-index:4;max-height:none!important;visibility:hidden;
+    display:flex;flex-direction:column;background:#fff;border-radius:19px;padding:6px 8px 8px;
+    transition:opacity .16s var(--std),visibility 0s .16s;}
+  .app-grupo > .app-subs.abierta{visibility:visible;transition:opacity .2s .05s var(--std),visibility 0s;}
+  .app-subs.abierta > *{animation:sub-in .3s var(--emph) backwards;}
+  .app-subs.abierta > :nth-child(2){animation-delay:.05s}
+  .app-subs.abierta > :nth-child(3){animation-delay:.09s}
+  .app-subs.abierta > :nth-child(4){animation-delay:.13s}
+  .app-sub-volver{display:flex;align-items:center;gap:5px;align-self:flex-start;flex-shrink:0;height:26px;padding:0 10px 0 6px;
+    border:0;border-radius:999px;background:none;color:#5F6B73;cursor:pointer;font:600 11px Montserrat,sans-serif;}
+  .app-sub-volver svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none;}
+  .app-sub-volver:hover{background:#F5F7F8;color:#E55302;}
+  .app-sub-volver:focus-visible{outline:3px solid #F4AA00;outline-offset:1px;}
+  .app-sub{flex:1 1 0;min-height:42px;padding:3px 10px;gap:10px;border-radius:12px;}
+  .app-sub + .app-sub::before{left:10px;right:10px;}
   .app-sub-punto{background:#0098AA;}
   .app-sub-t{font-size:clamp(12px,.88vw,13.5px);font-weight:600;color:#1C2B33;}
   .app-sub-go{color:#1C2B33;}
@@ -402,6 +418,7 @@ body{
 @media (min-width:1000px) and (prefers-reduced-motion:reduce){
   .portal-cards .app-row:hover{transform:none;}
   .portal-cards .app-row-icon{transition:none;}
+  .app-subs.abierta > *{animation:none;}
 }
 </style>
 </head>
@@ -422,7 +439,8 @@ body{
     </div>
 
     <div class="portal-divider"></div>
-    <div class="portal-divider-label">Aplicaciones disponibles</div>
+    <div class="portal-divider-label"><span>Aplicaciones disponibles</span>
+      <button type="button" class="btn-sonido" aria-pressed="true" aria-label="Sonido" title="Silenciar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="si" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="no" d="m16 9.5 5 5M21 9.5l-5 5"/></svg></button></div>
     <div class="portal-cards-wrap"><div class="portal-cards">
       <a class="app-row app-row--liderazgo" href="https://codelco-ventanas.github.io/liderazgo_ejecutivo/" aria-label="Liderazgo que Salva Vidas">
         <div class="app-row-state"></div>
@@ -454,6 +472,7 @@ body{
         <div class="app-row-go"><div class="app-row-chevron"><svg viewBox="0 0 20 20"><path d="M3.5 10h12M10.5 4.8L15.7 10l-5.2 5.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
       </div>
       <div class="app-subs" id="sub-rf">
+        <button type="button" class="app-sub-volver"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Volver</button>
         <a class="app-sub" href="https://codelco-ventanas.github.io/portafolio_RF/">
           <span class="app-sub-punto"></span>
           <span class="app-sub-txt"><span class="app-sub-t">Portafolio Riesgos de Fatalidad</span></span>
@@ -554,7 +573,9 @@ body{
       }
       window.dispatchEvent(new Event('resize'));   // reubica el circulo indicador
     });
-    // en computador el panel flota: se cierra al hacer clic fuera o con Escape
+    var volver = panel.querySelector('.app-sub-volver');
+    if (volver) volver.addEventListener('click', function(){ boton.click(); boton.focus({preventScroll:true}); });
+    // en computador tambien se vuelve al hacer clic fuera o con Escape
     function cerrarSiAbierto(){ if (escritorio.matches && boton.getAttribute('aria-expanded') === 'true') boton.click(); }
     document.addEventListener('click', function(e){
       if (!boton.contains(e.target) && !panel.contains(e.target)) cerrarSiAbierto();
@@ -715,6 +736,96 @@ Array.prototype.forEach.call(document.querySelectorAll('.app-row'), function(car
   }
   card.addEventListener('pointerdown', function(e) { lanzarOnda(e, card); });
 });
+
+// ---- Sonido de interfaz (sintetizado, sin archivos externos) ----
+(function(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var btn = document.querySelector('.btn-sonido');
+  if (!btn) return;
+  if (!AC) { btn.style.display = 'none'; return; }
+  var CLAVE = 'portal_sso_sonido', activo = true, ctx = null, salida = null, ultimo = 0;
+  try { activo = localStorage.getItem(CLAVE) !== 'no'; } catch (e) {}
+
+  function pintar(){
+    btn.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    btn.title = activo ? 'Silenciar sonido' : 'Activar sonido';
+  }
+  // cadena de salida: filtro suave + reverberacion corta
+  function armar(c){
+    var master = c.createGain(), lp = c.createBiquadFilter(), rev = c.createConvolver(), mezcla = c.createGain();
+    master.gain.value = 1.7; lp.type = 'lowpass'; lp.frequency.value = 5200; mezcla.gain.value = .22;
+    var n = Math.floor(c.sampleRate * .45), buf = c.createBuffer(2, n, c.sampleRate);
+    for (var k = 0; k < 2; k++) { var d = buf.getChannelData(k);
+      for (var i = 0; i < n; i++) d[i] = (Math.random()*2 - 1) * Math.pow(1 - i/n, 3.2); }
+    rev.buffer = buf;
+    master.connect(lp); lp.connect(c.destination); lp.connect(rev); rev.connect(mezcla); mezcla.connect(c.destination);
+    return master;
+  }
+  function nota(c, out, f, t, dur, vol){
+    [[1, 1, 'sine'], [2, .16, 'sine'], [3.01, .05, 'sine']].forEach(function(p){
+      var o = c.createOscillator(), g = c.createGain(), v = vol * p[1], d = dur / (p[0] > 1 ? 1.8 : 1);
+      o.type = p[2]; o.frequency.value = f * p[0];
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + .006);
+      g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02);
+    });
+  }
+  // una nota por tarjeta (escala pentatonica): al recorrerlas suena armonico
+  var ESCALA = [587.33, 659.25, 739.99, 880, 987.77, 880, 739.99, 659.25];
+  function emitir(c, out, tipo, i, t){
+    if (tipo === 'pasar')            nota(c, out, ESCALA[i % 8] * 1.5, t, .11, .045);
+    else if (tipo === 'elegir')    { nota(c, out, 587.33, t, .20, .10); nota(c, out, 880, t + .065, .34, .11); }
+    else if (tipo === 'abrir')     { nota(c, out, 587.33, t, .16, .08); nota(c, out, 739.99, t + .055, .18, .08); nota(c, out, 880, t + .11, .30, .09); }
+    else if (tipo === 'volver')    { nota(c, out, 880, t, .16, .07); nota(c, out, 587.33, t + .06, .26, .08); }
+  }
+  function sonar(tipo, i){
+    if (!activo) return;
+    if (!ctx) {
+      // el navegador solo permite audio despues del primer clic, toque o tecla
+      if (tipo === 'pasar' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      try { ctx = new AC(); salida = armar(ctx); } catch (e) { return; }
+    }
+    if (tipo === 'pasar') {
+      if (ctx.state !== 'running') { ctx.resume(); return; }
+      var ya = Date.now(); if (ya - ultimo < 45) return; ultimo = ya;
+    }
+    var tocar = function(){ emitir(ctx, salida, tipo, i || 0, ctx.currentTime + .005); };
+    if (ctx.state === 'running') tocar();
+    else { var r = ctx.resume(); if (r && r.then) r.then(tocar, function(){}); else tocar(); }
+  }
+  window.__sonidoPortal = {armar: armar, emitir: emitir};
+
+  btn.addEventListener('click', function(){
+    activo = !activo; pintar();
+    try { localStorage.setItem(CLAVE, activo ? 'si' : 'no'); } catch (e) {}
+    sonar('elegir');
+  });
+  pintar();
+  function desbloquear(){ if (activo && !ctx) { try { ctx = new AC(); salida = armar(ctx); } catch (e) {} } if (ctx && ctx.state !== 'running') ctx.resume(); }
+  document.addEventListener('pointerdown', desbloquear, {passive:true});
+  document.addEventListener('keydown', desbloquear);
+
+  var conMouse = !!(window.matchMedia && matchMedia('(hover: hover)').matches);
+  var filas = document.querySelectorAll('.portal-cards .app-row'), subs = document.querySelectorAll('.portal-cards .app-sub');
+  function preparar(el, i){
+    if (conMouse) el.addEventListener('mouseenter', function(){ sonar('pasar', i); });
+    if (el.tagName !== 'A') {
+      // este oyente corre despues del que cambia aria-expanded
+      el.addEventListener('click', function(){ sonar(el.getAttribute('aria-expanded') === 'true' ? 'abrir' : 'volver'); });
+      return;
+    }
+    el.addEventListener('click', function(e){
+      if (!activo) return;
+      sonar('elegir');
+      if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();                                   // breve pausa para que el sonido se alcance a oir
+      setTimeout(function(){ window.location.href = el.href; }, 190);
+    });
+  }
+  Array.prototype.forEach.call(filas, preparar);
+  Array.prototype.forEach.call(subs, function(s, i){ preparar(s, i + 2); });
+})();
 
 </script>
 </body>
