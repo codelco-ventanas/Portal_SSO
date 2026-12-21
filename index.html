@@ -61,7 +61,7 @@ body{
   display:flex;align-items:center;justify-content:center;
   background:#0098AA;opacity:0;pointer-events:none;z-index:6;
   box-shadow:0 10px 22px -8px rgba(0,152,170,.55),0 2px 6px rgba(60,64,67,.16),
-             0 0 0 4px #fff;
+             0 0 0 7px rgba(56,189,226,.30);
   transition:transform .42s cubic-bezier(.34,1.18,.42,1),opacity .26s var(--std);}
 .nav-ind.visible{opacity:1;}
 .nav-ind .ic{width:30px;height:30px;background:#fff;transform:scale(1);
@@ -338,18 +338,22 @@ body{
   .nav-ind{display:none;}
 
   .portal-cards .app-row{flex-direction:column;align-items:flex-start;justify-content:flex-start;
-    gap:12px;height:100%;padding:16px 18px;overflow:visible;
+    gap:17px;height:100%;padding:18px 20px 16px;overflow:visible;
     background:#fff;border:1px solid #E8EBED;border-radius:20px;
     box-shadow:0 1px 2px rgba(28,43,51,.04),0 10px 30px rgba(28,43,51,.06);
     transition:transform .2s,box-shadow .2s,border-color .2s;}
   .portal-cards .app-row::before{display:none;}
-  .app-row-icon,.app-row.con-indicador .app-row-icon{width:60px;height:60px;opacity:1;}
+  .app-row-icon,.app-row.con-indicador .app-row-icon{width:60px;height:60px;opacity:1;
+    box-shadow:0 0 0 0 rgba(56,189,226,0);
+    transition:transform .32s cubic-bezier(.34,1.4,.5,1),box-shadow .32s var(--emph);}
+  .app-row:hover .app-row-icon,.app-row.resaltada .app-row-icon,.app-row:focus-visible .app-row-icon,
+  .app-row[aria-expanded="true"] .app-row-icon{transform:scale(1.13);box-shadow:0 0 0 9px rgba(56,189,226,.30);}
   .app-row-text{flex:none;width:100%;}
   .app-row-head{gap:5px 9px;}
   .app-row-title{font-size:clamp(14px,1.08vw,17px);font-weight:700;color:#1C2B33;line-height:1.22;}
   .app-row-desc{display:block;font-size:clamp(11.5px,.82vw,13px);font-weight:500;color:#5F6B73;line-height:1.38;margin-top:4px;}
   .app-badge-inline{font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border-color:#E8EBED;color:#5F6B73;}
-  .app-row-go{position:absolute;top:28px;right:18px;width:36px;height:36px;border-radius:50%;
+  .app-row-go{position:absolute;top:30px;right:18px;width:36px;height:36px;border-radius:50%;
     background:#F5F7F8;transition:background-color .2s;}
   .app-row-go::before,.app-row-go::after{display:none;}
   .app-row-chevron,.app-row-chevron svg{width:17px;height:17px;}
@@ -366,12 +370,21 @@ body{
   .app-row:hover .app-badge-inline,.app-row.resaltada .app-badge-inline{background:#fff;border-color:#E8EBED;color:#5F6B73;}
   .portal-cards .app-row:focus-visible,.app-sub:focus-visible{outline:3px solid #F4AA00;outline-offset:2px;}
 
-  /* Riesgos de Fatalidad: tarjeta igual a las demas; sus accesos se despliegan debajo */
+  /* Riesgos de Fatalidad: la misma tarjeta se extiende hacia abajo con sus tres accesos */
   .app-grupo{display:block;position:relative;z-index:8;}
-  .app-grupo > .app-subs{position:absolute;left:0;right:0;top:calc(100% + 6px);visibility:hidden;
-    background:#fff;border-radius:16px;box-shadow:0 0 0 1px #E8EBED,0 18px 44px rgba(28,43,51,.22);
-    transition:max-height .3s var(--emph),opacity .2s var(--std),visibility 0s .3s;}
-  .app-grupo > .app-subs.abierta{visibility:visible;transition:max-height .3s var(--emph),opacity .2s var(--std);}
+  .app-grupo > .app-row{border-radius:20px;
+    transition:transform .2s,box-shadow .2s,border-color .2s,border-radius .12s .22s;}
+  .portal-cards .app-grupo > .app-row[aria-expanded="true"]{transform:none;z-index:1;box-shadow:none;border-radius:20px 20px 0 0;border-bottom-color:transparent;
+    transition:transform .1s,box-shadow .2s,border-color .1s,border-radius 0s;}
+  .app-grupo > .app-subs{position:absolute;z-index:2;left:0;right:0;top:calc(100% - 1px);visibility:hidden;
+    background:#fff;border:1px solid #E55302;border-top:0;border-radius:0 0 20px 20px;padding:0 6px;
+    box-shadow:0 22px 32px -12px rgba(28,43,51,.28);
+    transition:max-height .3s var(--emph),opacity .2s .08s var(--std),visibility 0s .3s;}
+  .app-grupo > .app-subs.abierta{visibility:visible;transition:max-height .34s var(--emph),opacity .12s var(--std);}
+  .app-grupo > .app-subs::before{content:'';position:absolute;left:20px;right:20px;top:0;height:1px;background:#E8EBED;}
+  .app-grupo .app-sub:last-child{margin-bottom:6px;}
+  .app-grupo .app-sub:first-child{margin-top:5px;}
+  .app-sub{border-radius:12px;}
   .app-sub{min-height:46px;padding:8px 14px;gap:10px;}
   .app-sub + .app-sub::before{left:14px;right:14px;}
   .app-sub-punto{background:#0098AA;}
@@ -388,6 +401,7 @@ body{
 }
 @media (min-width:1000px) and (prefers-reduced-motion:reduce){
   .portal-cards .app-row:hover{transform:none;}
+  .portal-cards .app-row-icon{transition:none;}
 }
 </style>
 </head>
@@ -610,7 +624,7 @@ function lanzarOnda(e, el) {
     var x = 0, y = 0, n = icono;
     while (n && n !== cont) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
     var s = ind.offsetWidth || 52;
-    return { x: x + icono.offsetWidth/2 - s/2 - 12,
+    return { x: x + icono.offsetWidth/2 - s/2,
              y: y + icono.offsetHeight/2 - s/2,
              mod: (fila.className.match(/app-row--([a-z]+)/) || [])[1] };
   }
