@@ -87,8 +87,7 @@ body{
 .app-row:nth-child(9){animation-delay:.27s}
 @keyframes row-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .app-row-icon{position:relative;z-index:2;flex-shrink:0;width:40px;height:40px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;background:#1C2B33;
-  box-shadow:0 0 0 0 rgba(244,170,0,0);transition:box-shadow .28s var(--emph);}
+  display:flex;align-items:center;justify-content:center;background:#1C2B33;}
 .ic{display:block;width:25px;height:25px;background:#fff;
   -webkit-mask-image:var(--ico);mask-image:var(--ico);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
@@ -287,9 +286,13 @@ body{
   border-top:1px solid #e8eaed;letter-spacing:.01em;flex-shrink:0;}
 /* iconos: proporcion fija dentro del circulo en todos los tamanos */
 .app-row-icon .ic{width:70%;height:70%;}
-/* halo amarillo por detras: el circulo no cambia de tamano */
-@media (hover:hover){.app-row:hover .app-row-icon{box-shadow:0 0 0 var(--halo,5px) rgba(244,170,0,.38);}}
-.app-row.resaltada .app-row-icon,.app-row:focus-visible .app-row-icon{box-shadow:0 0 0 var(--halo,5px) rgba(244,170,0,.38);}
+/* anillo de lineas con el orden y los colores del signo GRC; no toca el circulo ni cambia su tamano */
+.app-row-icon::before{content:'';position:absolute;inset:calc(-1*var(--anillo,5px));border-radius:50%;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke-width='3.8' stroke-linecap='round'%3E%3Cpath d='M55.02 2.26A48 48 0 0 1 88.83 21.79' stroke='%23236AAB'/%3E%3Cpath d='M93.85 30.48A48 48 0 0 1 93.85 69.52' stroke='%232888BC'/%3E%3Cpath d='M88.83 78.21A48 48 0 0 1 55.02 97.74' stroke='%234FA6CD'/%3E%3Cpath d='M44.98 97.74A48 48 0 0 1 11.17 78.21' stroke='%23E55214'/%3E%3Cpath d='M6.15 69.52A48 48 0 0 1 6.15 30.48' stroke='%232BADB7'/%3E%3Cpath d='M11.17 21.79A48 48 0 0 1 44.98 2.26' stroke='%23FAB00C'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  opacity:0;transform:rotate(-60deg);transition:opacity .2s var(--std),transform .5s var(--emph);}
+@media (hover:hover){.app-row:hover .app-row-icon::before{opacity:1;transform:none;}}
+.app-row.resaltada .app-row-icon::before,.app-row:focus-visible .app-row-icon::before{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){.app-row-icon::before{transform:none;transition:none;}}
 
 /* ==== Computador: tarjetas a todo el ancho (mismo aspecto que Incidentes DVEN y MUP) ==== */
 .tri,.app-sub-volver{display:none;}
@@ -331,7 +334,7 @@ body{
     box-shadow:0 1px 2px rgba(28,43,51,.04),0 10px 30px rgba(28,43,51,.06);
     transition:transform .2s,box-shadow .2s,border-color .2s;}
   .portal-cards .app-row::before{display:none;}
-  .app-row{--halo:9px;}
+  .app-row{--anillo:8px;}
   .app-row-icon{width:60px;height:60px;}
   .app-row-text{flex:none;width:100%;}
   .app-row-head{gap:5px 9px;}
@@ -388,7 +391,6 @@ body{
 }
 @media (min-width:1000px) and (prefers-reduced-motion:reduce){
   .portal-cards .app-row:hover{transform:none;}
-  .portal-cards .app-row-icon{transition:none;}
   .app-subs.abierta > *{animation:none;}
 }
 </style>
