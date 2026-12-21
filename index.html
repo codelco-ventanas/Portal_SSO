@@ -56,20 +56,6 @@ body{
 .portal-cards{position:relative;display:flex;flex-direction:column;
   background:#fff;border:1px solid #e6e8eb;border-radius:20px;
   box-shadow:0 1px 2px rgba(60,64,67,.06),0 1px 3px 1px rgba(60,64,67,.04);}
-/* circulo unico que viaja de una tarjeta a otra y envuelve el icono */
-.nav-ind{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  background:#0098AA;opacity:0;pointer-events:none;z-index:6;
-  box-shadow:0 10px 22px -8px rgba(0,152,170,.55),0 2px 6px rgba(60,64,67,.16),
-             0 0 0 7px rgba(56,189,226,.30);
-  transition:transform .42s cubic-bezier(.34,1.18,.42,1),opacity .26s var(--std);}
-.nav-ind.visible{opacity:1;}
-.nav-ind .ic{width:30px;height:30px;background:#fff;transform:scale(1);
-  transition:opacity .18s var(--std),transform .36s cubic-bezier(.34,1.5,.5,1);}
-.nav-ind.viajando .ic{opacity:0;transform:scale(.6);}
-.app-row.con-indicador .app-row-icon{opacity:0;transition:opacity .14s linear .26s;}
-@media (hover:none){.app-row.con-indicador .app-row-icon{transition-delay:.04s;}}
-
 /* ---- Lista Material ---- */
 .app-row{position:relative;display:flex;align-items:center;gap:14px;
   text-decoration:none;color:inherit;overflow:hidden;
@@ -101,8 +87,8 @@ body{
 .app-row:nth-child(9){animation-delay:.27s}
 @keyframes row-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .app-row-icon{position:relative;z-index:2;flex-shrink:0;width:40px;height:40px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;background:#0098AA;
-  transition:background-color .25s var(--std),opacity .14s linear;}
+  display:flex;align-items:center;justify-content:center;background:#1C2B33;
+  box-shadow:0 0 0 0 rgba(56,189,226,0);transition:box-shadow .28s var(--emph);}
 .ic{display:block;width:25px;height:25px;background:#fff;
   -webkit-mask-image:var(--ico);mask-image:var(--ico);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
@@ -111,7 +97,7 @@ body{
   transition:background-color .2s var(--std);}
 .app-row-text{position:relative;z-index:2;flex:1;min-width:0;}
 .app-row-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.app-row-title{font-size:13.5px;font-weight:600;color:#202124;line-height:1.28;letter-spacing:.005em;
+.app-row-title{font-size:13.5px;font-weight:600;color:#0098AA;line-height:1.28;letter-spacing:.005em;
   transition:color .2s var(--std);}
 .app-row-desc{font-size:11px;color:#5f6368;line-height:1.35;margin-top:2px;letter-spacing:.01em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
@@ -134,7 +120,6 @@ body{
   .app-row:hover .app-row-go::before{background:#E4F1F8;transform:translateX(-5px);}
   .app-row:hover .app-row-go::after{background:#C6E3F2;transform:translateX(-3px);}
   .app-row:hover .app-row-state::before{opacity:.045;}
-  .app-row:hover .app-row-title{color:#17688F;}
   .app-row:hover .app-row-chevron{transform:translateX(4px);color:#17688F;}
   /* el distintivo de acceso restringido resalta en azul */
   .app-row:hover .app-badge-inline{background:#17688F;border-color:#17688F;color:#fff;}
@@ -143,7 +128,6 @@ body{
 .app-row-toggle{cursor:pointer;}
 .app-row-toggle .app-row-chevron{transition:transform .34s var(--emph),color .2s var(--std);}
 .app-row-toggle[aria-expanded="true"] .app-row-chevron{transform:rotate(90deg);color:#17688F;}
-.app-row-toggle[aria-expanded="true"] .app-row-title{color:#17688F;}
 .app-row-toggle[aria-expanded="true"] .app-row-go::before{background:#E4F1F8;}
 .app-row-toggle[aria-expanded="true"] .app-row-go::after{background:#C6E3F2;}
 @media (hover:hover){
@@ -195,7 +179,6 @@ body{
 .app-row.resaltada .app-row-go::before{background:#E4F1F8;transform:translateX(-5px);}
 .app-row.resaltada .app-row-go::after{background:#C6E3F2;transform:translateX(-3px);}
 .app-row.resaltada .app-row-state::before{opacity:.06;}
-.app-row.resaltada .app-row-title{color:#17688F;}
 .app-row.resaltada .app-row-chevron{transform:translateX(4px);color:#17688F;}
 .app-row.resaltada .app-badge-inline{background:#17688F;border-color:#17688F;color:#fff;}
 .app-row:active{background:#f8f9fa;}
@@ -225,8 +208,6 @@ body{
   .app-row-go::after{width:56px;height:56px;right:-22px;}
   .app-row-icon{width:44px;height:44px;}
   .ic{width:26px;height:26px;}
-  .nav-ind{width:58px;height:58px;}
-  .nav-ind .ic{width:34px;height:34px;}
   .app-row-title{font-size:15px;}
   .app-row-desc{font-size:12px;}
 }
@@ -238,8 +219,6 @@ body{
   .app-row-go::after{width:50px;height:50px;right:-20px;}
   .app-row-icon{width:40px;height:40px;}
   .ic{width:24px;height:24px;}
-  .nav-ind{width:52px;height:52px;}
-  .nav-ind .ic{width:30px;height:30px;}
   .app-row-title{font-size:14px;}
   .app-row-desc{font-size:11.5px;}
   .portal-cards{gap:8px;}
@@ -254,8 +233,6 @@ body{
   .app-row-go::after{width:42px;height:42px;right:-18px;}
   .app-row-icon{width:36px;height:36px;}
   .ic{width:22px;height:22px;}
-  .nav-ind{width:47px;height:47px;}
-  .nav-ind .ic{width:27px;height:27px;}
   .app-row-desc{font-size:10.5px;}
 }
 @media (max-width:559px) and (max-height:790px){
@@ -273,8 +250,6 @@ body{
   .app-row-go::after{width:38px;height:38px;right:-17px;}
   .app-row-icon{width:33px;height:33px;}
   .ic{width:20px;height:20px;}
-  .nav-ind{width:44px;height:44px;}
-  .nav-ind .ic{width:25px;height:25px;}
   .app-row-title{font-size:12.5px;}
   .app-row-desc{-webkit-line-clamp:1;font-size:10px;}
 }
@@ -295,8 +270,6 @@ body{
   .app-row-go::after{width:34px;height:34px;right:-15px;}
   .app-row-icon{width:31px;height:31px;}
   .ic{width:19px;height:19px;}
-  .nav-ind{width:42px;height:42px;}
-  .nav-ind .ic{width:24px;height:24px;}
   .portal-cards{gap:6px;padding:6px 0 6px;}
   .portal-eyebrow{margin-bottom:2px;font-size:11px;}
   .portal-brand-name{font-size:17px;}
@@ -306,14 +279,17 @@ body{
 }
 @media (prefers-reduced-motion:reduce){
   .app-row,.app-row-icon,.app-row-chevron,.app-row-go::before,.app-row-go::after,.app-badge-inline,
-  .nav-ind,.nav-ind .ic,.portal-brand,.portal-logo,.ripple{
+  .portal-brand,.portal-logo,.ripple{
     animation:none!important;transition:none!important;}
 }
 .portal-footer{margin-top:auto;padding:12px 0 calc(12px + env(safe-area-inset-bottom));
   text-align:center;font-size:10px;font-weight:400;color:#80868b;
   border-top:1px solid #e8eaed;letter-spacing:.01em;flex-shrink:0;}
 /* iconos: proporcion fija dentro del circulo en todos los tamanos */
-.app-row-icon .ic,.nav-ind .ic{width:70%;height:70%;}
+.app-row-icon .ic{width:70%;height:70%;}
+/* halo celeste por detras: el circulo no cambia de tamano */
+@media (hover:hover){.app-row:hover .app-row-icon{box-shadow:0 0 0 var(--halo,5px) rgba(56,189,226,.34);}}
+.app-row.resaltada .app-row-icon,.app-row:focus-visible .app-row-icon{box-shadow:0 0 0 var(--halo,5px) rgba(56,189,226,.34);}
 
 /* ==== Computador: tarjetas a todo el ancho (mismo aspecto que Incidentes DVEN y MUP) ==== */
 .tri,.app-sub-volver{display:none;}
@@ -348,7 +324,6 @@ body{
   .portal-cards-wrap{padding:16px 0 24px;}
   .portal-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;
     gap:16px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;}
-  .nav-ind{display:none;}
 
   .portal-cards .app-row{flex-direction:column;align-items:flex-start;justify-content:flex-start;
     gap:17px;height:100%;padding:18px 20px 16px;overflow:visible;
@@ -356,14 +331,11 @@ body{
     box-shadow:0 1px 2px rgba(28,43,51,.04),0 10px 30px rgba(28,43,51,.06);
     transition:transform .2s,box-shadow .2s,border-color .2s;}
   .portal-cards .app-row::before{display:none;}
-  .app-row-icon,.app-row.con-indicador .app-row-icon{width:60px;height:60px;opacity:1;
-    box-shadow:0 0 0 0 rgba(56,189,226,0);
-    transition:transform .32s cubic-bezier(.34,1.4,.5,1),box-shadow .32s var(--emph);}
-  .app-row:hover .app-row-icon,.app-row.resaltada .app-row-icon,.app-row:focus-visible .app-row-icon,
-  .app-row[aria-expanded="true"] .app-row-icon{transform:scale(1.13);box-shadow:0 0 0 9px rgba(56,189,226,.30);}
+  .app-row{--halo:9px;}
+  .app-row-icon{width:60px;height:60px;}
   .app-row-text{flex:none;width:100%;}
   .app-row-head{gap:5px 9px;}
-  .app-row-title{font-size:clamp(14px,1.08vw,17px);font-weight:700;color:#1C2B33;line-height:1.22;}
+  .app-row-title{font-size:clamp(14px,1.08vw,17px);font-weight:700;color:#0098AA;line-height:1.22;}
   .app-row-desc{display:block;font-size:clamp(11.5px,.82vw,13px);font-weight:500;color:#5F6B73;line-height:1.38;margin-top:4px;}
   .app-badge-inline{font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border-color:#E8EBED;color:#5F6B73;}
   .app-row-go{position:absolute;top:30px;right:18px;width:36px;height:36px;border-radius:50%;
@@ -376,7 +348,6 @@ body{
     transform:translateY(-2px);border-color:#E55302;
     box-shadow:0 2px 4px rgba(28,43,51,.05),0 14px 32px rgba(28,43,51,.12);}
   .app-row:hover .app-row-state::before,.app-row.resaltada .app-row-state::before{opacity:0;}
-  .portal-cards .app-row .app-row-title{color:#1C2B33;}
   .app-row:hover .app-row-go,.app-row.resaltada .app-row-go,.app-row[aria-expanded="true"] .app-row-go{background:#E55302;}
   .app-row:hover .app-row-chevron,.app-row.resaltada .app-row-chevron{color:#fff;transform:none;}
   .app-row.app-row-toggle[aria-expanded="true"] .app-row-chevron{color:#fff;transform:rotate(90deg);}
@@ -571,7 +542,6 @@ body{
           }
         }, 380);
       }
-      window.dispatchEvent(new Event('resize'));   // reubica el circulo indicador
     });
     var volver = panel.querySelector('.app-sub-volver');
     if (volver) volver.addEventListener('click', function(){ boton.click(); boton.focus({preventScroll:true}); });
@@ -629,78 +599,19 @@ function lanzarOnda(e, el) {
   setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 600);
 }
 
-// Circulo indicador que se desliza de una tarjeta a otra (puntero y tactil)
+// Resaltado tactil de las tarjetas
 (function(){
-  var conPuntero = !!(window.matchMedia && matchMedia('(hover: hover)').matches);
   var cont = document.querySelector('.portal-cards');
-  if (!cont) return;
-  var ind = document.createElement('span');
-  ind.className = 'nav-ind';
-  ind.innerHTML = '<i class="ic"></i>';
-  cont.appendChild(ind);
-  var glifo = ind.querySelector('.ic'), filaActiva = null, temporizador = null;
-
-  function posicion(fila){
-    var icono = fila.querySelector('.app-row-icon');
-    var x = 0, y = 0, n = icono;
-    while (n && n !== cont) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
-    var s = ind.offsetWidth || 52;
-    return { x: x + icono.offsetWidth/2 - s/2,
-             y: y + icono.offsetHeight/2 - s/2,
-             mod: (fila.className.match(/app-row--([a-z]+)/) || [])[1] };
-  }
-  function mover(fila){
-    var p = posicion(fila);
-    var nuevo = !ind.classList.contains('visible');
-    clearTimeout(temporizador);
-    if (nuevo) {
-      ind.style.transition = 'none';
-      ind.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(.7)';
-      void ind.offsetHeight;
-      ind.style.transition = '';
-      glifo.className = 'ic ic--' + p.mod;
-      ind.classList.add('visible');
-      ind.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(1)';
-    } else {
-      ind.classList.add('viajando');          // el circulo viaja vacio
-      ind.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(1)';
-      temporizador = setTimeout(function(){    // y al llegar recibe el icono
-        glifo.className = 'ic ic--' + p.mod;
-        ind.classList.remove('viajando');
-      }, 250);
-    }
-    if (filaActiva && filaActiva !== fila) filaActiva.classList.remove('con-indicador');
-    filaActiva = fila;
-    fila.classList.add('con-indicador');
-  }
-  function ocultar(){
-    clearTimeout(temporizador);
-    ind.classList.remove('visible', 'viajando');
-    ind.style.transform = ind.style.transform.replace('scale(1)', 'scale(.7)');
-    if (filaActiva) { filaActiva.classList.remove('con-indicador'); filaActiva = null; }
-  }
-  function resaltar(fila){
-    Array.prototype.forEach.call(cont.querySelectorAll('.app-row.resaltada'), function(f){
-      if (f !== fila) f.classList.remove('resaltada');
-    });
-    fila.classList.add('resaltada');
-    mover(fila);
-  }
+  if (!cont || (window.matchMedia && matchMedia('(hover: hover)').matches)) return;
   function apagar(){
     Array.prototype.forEach.call(cont.querySelectorAll('.app-row.resaltada'), function(f){
       f.classList.remove('resaltada');
     });
-    ocultar();
   }
+  function resaltar(fila){ apagar(); fila.classList.add('resaltada'); }
 
   Array.prototype.forEach.call(cont.querySelectorAll('.app-row'), function(fila){
-    fila.addEventListener('focus', function(){ mover(fila); });
-    fila.addEventListener('blur', ocultar);
-    if (conPuntero) {
-      fila.addEventListener('mouseenter', function(){ mover(fila); });
-      return;
-    }
-    // --- tactil: el resaltado se activa al tocar y se sostiene un instante ---
+  // --- tactil: el resaltado se activa al tocar y se sostiene un instante ---
     var x0 = 0, y0 = 0, arrastrando = false, retiro = null;
     fila.addEventListener('pointerdown', function(e){
       x0 = e.clientX; y0 = e.clientY; arrastrando = false;
@@ -721,8 +632,6 @@ function lanzarOnda(e, el) {
     fila.addEventListener('pointerup', soltar, {passive:true});
     fila.addEventListener('pointercancel', apagar, {passive:true});
   });
-  if (conPuntero) cont.addEventListener('mouseleave', ocultar);
-  window.addEventListener('resize', apagar);
   var scr = document.querySelector('.portal-inner');
   if (scr) scr.addEventListener('scroll', apagar, {passive:true});
 })();
