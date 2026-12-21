@@ -297,6 +297,9 @@ body{
 /* ==== Computador: tarjetas a todo el ancho (mismo aspecto que Incidentes DVEN y MUP) ==== */
 .tri,.app-sub-volver{display:none;}
 @keyframes sub-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* fecha del dia, igual que en Incidentes DVEN */
+.portal-fecha{display:block;font-size:11px;font-weight:600;line-height:1.35;letter-spacing:0;color:#5F6B73;margin-bottom:3px;}
+@media (min-width:1000px){.portal-fecha{font-size:12px;margin-bottom:5px;}}
 /* boton de sonido, alineado a "Aplicaciones disponibles" */
 .portal-divider-label{display:flex;align-items:center;justify-content:space-between;}
 .btn-sonido{position:relative;flex-shrink:0;width:30px;height:30px;margin:-9px 0;padding:0;border:0;border-radius:50%;cursor:pointer;
@@ -412,7 +415,7 @@ body{
     </div>
 
     <div class="portal-divider"></div>
-    <div class="portal-divider-label"><span>Aplicaciones disponibles</span>
+    <div class="portal-divider-label"><span><small class="portal-fecha" id="fecha"></small>Aplicaciones disponibles</span>
       <button type="button" class="btn-sonido" aria-pressed="true" aria-label="Sonido" title="Silenciar sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="si" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="no" d="m16 9.5 5 5M21 9.5l-5 5"/></svg></button></div>
     <div class="portal-cards-wrap"><div class="portal-cards">
       <a class="app-row app-row--liderazgo" href="https://codelco-ventanas.github.io/liderazgo_ejecutivo/" aria-label="Liderazgo que Salva Vidas">
@@ -515,6 +518,19 @@ body{
 </div>
 
 <script>
+// Fecha del dia (mismo formato que Incidentes DVEN)
+(function(){
+  var el = document.getElementById('fecha');
+  function poner(){
+    var f = new Date().toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    f = f.charAt(0).toUpperCase() + f.slice(1);
+    if (el.textContent !== f) el.textContent = f;
+  }
+  poner();
+  setInterval(poner, 60000);                       // cambia sola si la pagina queda abierta de un dia a otro
+  document.addEventListener('visibilitychange', poner);
+})();
+
 // Lista desplegable dentro de una fila
 (function(){
   Array.prototype.forEach.call(document.querySelectorAll('.app-row-toggle'), function(boton){
