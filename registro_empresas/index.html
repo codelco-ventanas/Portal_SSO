@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Registro de Empresas · Codelco Ventanas</title>
+<link rel="icon" href="favicon-grc.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-grc-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-grc-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-grc.png">
+<meta name="theme-color" content="#1C2B33">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--or:#E55302;--te:#0098AA;--tet:#E6F4F6;--ye:#F4AA00;--ink:#1C2B33;--mu2:#5F6B73;--mut:#6b767d;--bg:#F6F7F8;--bd:#E8EBED;--line:#e1e6e8;--soft:#F5F7F8;
+ --ok:#1E9A4A;--okp:#D7F0DF;--okt:#1B5E34;--no:#D32F2F;--nop:#F8D7D6;--not:#9B1C1C;--gr:#8A99A3;--grp:#ECEFF1;--grt:#55606A;--yep:#FFF1CC;--yet:#7A5400;
+ --sh:0 1px 2px rgba(28,43,51,.04),0 10px 30px rgba(28,43,51,.06)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 12.5px/1.35 Montserrat,Arial,sans-serif}
+button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+[hidden]{display:none!important}
+/* franja y riel */
+.tri{position:fixed;top:0;left:0;right:0;height:4px;display:flex;z-index:45}.tri i{display:block}
+.tri i:nth-child(1){flex:58;background:var(--or)}.tri i:nth-child(2){flex:31;background:var(--te)}.tri i:nth-child(3){flex:38;background:var(--ye)}
+.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:44;background:var(--ink);border-radius:28px;padding:10px 7px;display:flex;flex-direction:column;gap:3px;box-shadow:0 18px 44px rgba(28,43,51,.28);width:58px}
+.rb{display:flex;align-items:center;height:44px;border-radius:22px;border:0;background:none;color:#AEB8BE;padding:0 13px;position:relative;cursor:pointer;transition:background .2s,color .2s}
+.rb:hover{background:rgba(255,255,255,.08);color:#fff}.rb.on{background:#fff;color:var(--ink)}.rb.on svg{color:var(--or)}
+.rb .lb{position:absolute;left:54px;top:50%;transform:translate(-6px,-50%);background:var(--ink);color:#fff;font:600 12px Montserrat;padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 8px 24px rgba(28,43,51,.25);text-align:left}
+.rb .lb::before{content:'';position:absolute;left:-5px;top:50%;width:10px;height:10px;background:var(--ink);transform:translateY(-50%) rotate(45deg);border-radius:2px}
+.rb .lb small{display:block;font-size:10px;font-weight:500;color:#AEB8BE}
+.rb:hover .lb,.rb:focus-visible .lb{opacity:1;transform:translate(0,-50%)}
+a.rb{text-decoration:none}
+.rail hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:4px 8px;width:auto}
+/* cabecera */
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:nowrap;padding:22px max(1.6vw,16px) 12px 92px;background:rgba(246,247,248,.92);backdrop-filter:blur(10px)}
+.top .grc{height:42px;width:auto;flex:none;margin-left:6px}
+.brand{display:flex;align-items:center;gap:18px;flex:none}.brand img{width:auto}.brand img.l1{height:36px}.brand img.l2{height:34px}
+.bsep{width:1px;height:30px;background:#C9D1D6;flex:none}
+.bt b{font:800 15px/1.1 Montserrat;display:block;color:var(--ink)}.bt small{display:block;font:600 10px Montserrat;color:var(--mu2)}
+.kp{display:flex;flex-wrap:nowrap;gap:8px;margin-left:auto;flex:none}.top .live,.top .grc{flex:none}.brand{flex:none!important}.brand img{flex:none}.bt b,.bt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* cabecera siempre en una fila: si no cabe, app.js la compacta por pasos (c1…c5) en vez de saltar de línea */
+.top.c1 .kp .kt{font-size:9px}.top.c1 .kp button{padding-right:10px;gap:6px}
+.top.c2 .live{font-size:0;gap:0;padding:7px}
+.top.c3 .bt small{display:none}
+.top.c4 .kp .kt{display:none}.top.c4 .kp button{padding:4px}
+.top.c5 .kp{display:none}.top.c5 .live{margin-left:auto}
+.top.c6 .bsep,.top.c6 .bt{display:none}
+.kp button{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:#fff;border-radius:999px;padding:4px 14px 4px 6px;min-height:42px;box-shadow:var(--sh);cursor:pointer;text-align:left}
+.kp button:hover{border-color:var(--or)}
+.kp .kn{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:6px 9px}
+.kp b{font:800 14px/1 Montserrat}.kp .kt{font:600 10px/1.15 Montserrat;color:var(--mu2)}
+.kp .or b{color:var(--or)}.kp .te b{color:var(--te)}.kp .rd b{color:var(--no)}
+.live{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--mu2);border:1px solid var(--bd);box-shadow:var(--sh);font:600 10.5px Montserrat;padding:6px 12px;border-radius:20px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#C9D1D6}
+.live.ok::before{background:var(--ok);box-shadow:0 0 0 3px rgba(30,154,74,.2)}.live.err::before{background:var(--ye)}
+.d{flex:none;width:9px;height:9px;border-radius:50%;display:inline-block}
+/* página */
+.page{min-height:calc(100vh - 70px);padding:4px max(1.6vw,16px) 30px 92px}
+.hrow{display:flex;align-items:flex-end;gap:16px;margin:8px 0 18px;flex-wrap:wrap}
+.hrow h1{font:700 clamp(24px,2.6vw,32px)/1.05 Montserrat;letter-spacing:-.02em;margin:0;color:var(--ink)}
+.hrow h1 small{display:block;font:600 12px Montserrat;color:var(--mu2);letter-spacing:0;margin-bottom:5px}
+.hact{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+footer{color:var(--mu2);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:20px 0 0;margin-top:24px;border-top:1px solid var(--bd)}
+.cd{background:#fff;border:1px solid var(--bd);border-radius:22px;padding:20px;box-shadow:var(--sh);position:relative;animation:up .45s cubic-bezier(.2,.8,.2,1) both;display:flex;flex-direction:column}
+.cd.dk{background:var(--ink);color:#fff;border-color:var(--ink)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ch h3{margin:0;font:700 15px Montserrat}.ch p{margin:3px 0 0;font-size:11px;color:var(--mu2)}.dk .ch p{color:#9FB0B9}
+.tag{font:700 10px Montserrat;border-radius:999px;padding:4px 10px;border:1px solid var(--bd);background:#fff;white-space:nowrap;color:var(--ink)}
+.dk .tag{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;min-height:44px;padding:8px 20px;background:var(--or);color:#fff;font:700 12.5px Montserrat;cursor:pointer;box-shadow:0 6px 16px rgba(229,83,2,.3);transition:transform .2s;text-decoration:none;white-space:nowrap}
+.cta:hover{transform:translateY(-1px)}.cta:disabled{opacity:.5;cursor:default;transform:none}
+.cta.wide{width:100%;margin-top:14px}
+.cta.lt{background:var(--ink);box-shadow:0 6px 16px rgba(28,43,51,.25)}
+.cta.te{background:var(--te);box-shadow:0 6px 16px rgba(0,152,170,.25)}
+.cta.ghost{background:transparent;border:1px solid rgba(255,255,255,.35);box-shadow:none}.cta.ghost:hover{background:rgba(255,255,255,.08)}
+.cta.ghost2{background:#fff;color:var(--ink);border:1px solid var(--bd);box-shadow:var(--sh)}.cta.ghost2:hover{border-color:var(--or)}
+.cta.sm{min-height:40px;font-size:12px;padding:6px 18px}
+.cta.danger{background:#fff;color:var(--no);border:1px solid #f0b7b1;box-shadow:none}.cta.danger:hover{background:#fff5f4}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}.ctas .cta{flex:1 1 200px;margin-top:14px}
+/* chips */
+.st{display:inline-flex;align-items:center;justify-content:center;gap:5px;font:700 10px/1.1 Montserrat;padding:4px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.01em}
+.st.okp{background:var(--okp);color:var(--okt)}.st.nop{background:var(--nop);color:var(--not)}.st.grp{background:var(--grp);color:var(--grt)}.st.yep{background:var(--yep);color:var(--yet)}
+.st.ln{background:#fff;border:1px solid var(--bd);color:var(--mu2)}
+/* filtros */
+.fb{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.fb label{display:flex;flex-direction:column;gap:4px;font:600 10px Montserrat;color:var(--mu2)}
+.fb select,.fb input{min-height:38px;border:1px solid var(--bd);border-radius:10px;background:#fff;padding:0 10px;font:600 11.5px Montserrat;color:var(--ink);box-shadow:var(--sh);min-width:150px;max-width:260px}
+.fb select.on,.fb input.on{border-color:var(--te);background:var(--tet);color:#05606B}
+.fb input[type=search]{min-width:240px}
+.fb .lnk{border:0;background:none;color:var(--te);font:700 11px Montserrat;cursor:pointer;padding:8px 4px;text-decoration:underline}
+.cnt{font:600 11px Montserrat;color:var(--mu2);margin-left:auto;align-self:center}
+/* tabla eventos */
+.vtw{background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh);overflow:auto}
+table.vt{width:100%;border-collapse:separate;border-spacing:0;min-width:1240px}
+.nw{white-space:nowrap}
+.vt th{font:700 9.5px/1.25 Montserrat;letter-spacing:.05em;text-transform:uppercase;color:var(--mu2);text-align:left;padding:12px 8px 10px;border-bottom:2px solid #cfd7da;position:sticky;top:0;background:#fff;z-index:2;cursor:pointer;user-select:none;vertical-align:bottom}
+.vt th:hover{color:var(--or)}.vt th .ar{color:var(--or);margin-left:3px}
+.vt td{font:500 11.5px/1.3 Montserrat;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.vt tbody tr{cursor:pointer}.vt tbody tr:hover td{background:#F8FAFB}
+.vt td .st{white-space:normal;line-height:1.2;max-width:112px}
+.vt td.c{text-align:center}
+.open{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd);background:#fff;color:var(--te);border-radius:8px;padding:5px 10px;font:700 11px Montserrat;cursor:pointer;white-space:nowrap}
+.open:hover{border-color:var(--or);color:var(--or)}
+/* ficha */
+.sec{margin-bottom:16px}
+.sbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:7px 14px;border-radius:10px;color:#fff;font:800 11.5px/1.2 Montserrat;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(90deg,#007C8C,#0098AA)}
+.sbar small{margin-left:auto;font:600 10.5px Montserrat;letter-spacing:0;text-transform:none;opacity:.9}
+.gr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld>span{font:600 10px Montserrat;color:var(--mu2)}.fld>span em{font-style:normal;color:var(--or)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:40px;border:1px solid #D5DCE0;border-radius:10px;background:#fff;padding:8px 11px;font:600 12px/1.35 Montserrat;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.fld textarea{min-height:60px;resize:none;overflow:hidden}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--te);box-shadow:0 0 0 3px rgba(0,152,170,.15)}
+.fld .ro{min-height:40px;border:1px dashed #D5DCE0;border-radius:10px;padding:10px 11px;font:600 12px Montserrat;color:var(--mu2);background:var(--soft)}
+.up{text-transform:uppercase}
+.fld.miss input,.fld.miss select,.fld.miss textarea{border-color:#F0B7B1;background:#FFF8F7}
+.meta{font:500 11px Montserrat;color:var(--mu2)}
+.savebar{position:sticky;bottom:12px;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:10px 12px 10px 18px;background:var(--ink);color:#fff;border-radius:18px;box-shadow:0 14px 34px rgba(28,43,51,.3)}
+.savebar .msg{font:600 12px Montserrat;flex:1}.savebar .msg b{color:var(--ye)}
+.empty{padding:16px;text-align:center;color:var(--mu2);font-size:11.5px;border:1px dashed var(--bd);border-radius:12px}
+/* login */
+#login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 20% 10%,#fff 0,#F6F7F8 55%,#E9EDEF 100%);padding:20px}
+.lgc{width:min(420px,100%);background:#fff;border:1px solid var(--bd);border-radius:26px;box-shadow:0 24px 60px rgba(28,43,51,.14);padding:30px 30px 26px;display:flex;flex-direction:column;gap:14px}
+.lgc img{height:40px;width:auto}.lgl{display:flex;align-items:center;gap:16px}
+.lgc h2{margin:6px 0 0;font:800 22px/1.15 Montserrat;letter-spacing:-.01em}.lgc p{margin:0;color:var(--mu2);font-size:12px}
+.lgc .err{color:var(--no);font:700 12px Montserrat;min-height:16px}
+/* historial */
+#lgs{position:fixed;inset:0;background:rgba(19,50,79,.18);z-index:60}
+#lgd{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:#fff;box-shadow:-14px 0 34px rgba(19,50,79,.25);z-index:61;display:flex;flex-direction:column}
+.lgh{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 14px;background:var(--ink);color:#fff;border-bottom:4px solid var(--ye)}.lgh h2{margin:0;font:800 16px Montserrat}.lgh p{margin:3px 0 0;font:500 11.5px Montserrat;color:#b9cddb}
+.lgx{margin-left:auto;border:0;background:none;cursor:pointer;font-size:26px;line-height:1;color:#fff;padding:0 4px}
+.lgb{flex:1;overflow-y:auto;padding:4px 18px 18px}
+.lgday{position:sticky;top:0;background:#fff;font:800 10.5px Montserrat;letter-spacing:.06em;text-transform:uppercase;color:#5f7380;padding:12px 0 6px;border-bottom:1px solid #eef2f4;z-index:1}
+.lgi{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #f0f3f5}
+.lgic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff}.lgic svg{width:16px;height:16px}
+.lgic.crear{background:#1f9d55}.lgic.editar{background:var(--te)}.lgic.eliminar{background:#d64545}.lgic.carga{background:var(--gr)}
+.lgti{font:700 12.5px Montserrat;color:var(--ink);display:flex;gap:8px;align-items:baseline}.lgti time{margin-left:auto;font:500 10.5px Montserrat;color:#7b8b95;white-space:nowrap}
+.lgd1{font:500 11.5px/1.4 Montserrat;color:#37424a;margin-top:3px;overflow-wrap:anywhere}.lgd1 s{color:#9aa7ae}
+.lgd1 a{color:var(--te);font-weight:700;cursor:pointer;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:600 12.5px Montserrat;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:90;box-shadow:0 10px 30px rgba(28,43,51,.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--no)}
+.modal{position:fixed;inset:0;z-index:95;background:rgba(19,50,79,.28);display:grid;place-items:center;padding:20px}
+.modal .cd{width:min(480px,100%);gap:12px}.modal h3{margin:0;font:800 17px Montserrat}.modal p{margin:0;color:var(--mu2);font-size:12.5px}
+.modal .ctas .cta{margin-top:6px}
+.loading{padding:60px;text-align:center;color:var(--mu2);font:600 13px Montserrat}
+@media (max-width:760px){
+ .rail{top:auto;bottom:10px;left:10px;right:10px;transform:none;flex-direction:row;width:auto;border-radius:22px;padding:6px;justify-content:space-around}
+ .rb .lb,.rail hr{display:none}
+ .top,.page{padding-left:14px}.top .grc{height:30px}.bt small{display:none}.page{padding-bottom:90px}.kp{display:none}
+ .gr3{grid-template-columns:1fr}
+}
+@media print{.rail,.top .kp,.live,.savebar,.hact,.tri{display:none!important}.page,.top{padding-left:10px}}
+/* ---- Registro de Empresas ---- */
+.fb{margin-bottom:12px;align-items:center}
+.srch{position:relative;flex:0 1 340px}.srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mu2);pointer-events:none}
+.fb .srch input{width:100%;max-width:none;min-width:0;min-height:42px;border-radius:999px;padding:0 14px 0 36px}
+.fch{display:inline-flex;align-items:center;gap:7px;border:1px solid #BFE1E6;background:var(--tet);color:#05606B;border-radius:999px;padding:6px 8px 6px 12px;font:700 11px Montserrat;cursor:pointer;max-width:300px}
+.fch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fch i{font-style:normal;font-size:15px;line-height:1}.fch:hover{border-color:var(--or);color:var(--or)}
+.bfil{display:none}
+.vtw{max-height:calc(100vh - 232px);min-height:320px}
+table.vt{min-width:1236px;table-layout:fixed}
+.vt th{cursor:default;padding:11px 7px 9px}
+.vt th .so{display:block;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer;text-align:left;min-height:24px}.vt th .so:hover{color:var(--or)}
+.vt th:hover{color:var(--mu2)}
+.ff{display:flex;align-items:center;gap:4px;width:100%;margin-top:6px;min-height:28px;border:1px solid var(--bd);border-radius:8px;background:var(--soft);padding:0 7px;font:600 10.5px Montserrat;letter-spacing:0;text-transform:none;color:var(--mu2);cursor:pointer}
+.ff span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.ff svg{width:12px;height:12px}
+.ff:hover{border-color:var(--te);color:var(--te)}.ff.on{background:var(--te);border-color:var(--te);color:#fff}
+.vt td{font-size:10.5px;padding:8px 7px;overflow-wrap:break-word}
+.vt td.e1{font:700 11.5px/1.25 Montserrat}.vt td.ct{font-weight:700;color:var(--te);white-space:nowrap}
+.vt th:first-child,.vt td:first-child{position:sticky;left:0;background:#fff;z-index:1;padding-left:16px}.vt th:first-child{z-index:3}
+.cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ml{color:var(--te);text-decoration:none;font-size:9.5px;line-height:1.3;overflow-wrap:anywhere;display:inline-block}.ml:hover{text-decoration:underline;color:var(--or)}
+.vt td .st{margin-top:4px;max-width:none;white-space:nowrap;letter-spacing:0;font-size:9px;padding:3px 7px}
+select.tp{appearance:none;-webkit-appearance:none;width:100%;min-height:32px;border-radius:999px;border:1px solid transparent;padding:0 16px 0 9px;letter-spacing:-.1px;background-repeat:no-repeat!important;background-position:right 7px center!important;background-size:8px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2336424A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;font:700 10.5px Montserrat;cursor:pointer}
+select.tp.PERMANENTE,.seg .PERMANENTE[aria-checked=true]{background:var(--tet);color:#05606B;border-color:#A9D8DE}
+select.tp.NO_PERMANENTE,.seg .NO_PERMANENTE[aria-checked=true]{background:var(--yep);color:var(--yet);border-color:#F2D588}
+select.tp.PROVEEDOR,.seg .PROVEEDOR[aria-checked=true]{background:#FDE7DB;color:#9A3700;border-color:#F5BD9D}
+.ico{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--te);cursor:pointer}.ico:hover{border-color:var(--or);color:var(--or)}.ico svg{width:15px;height:15px}
+tr.nv td,.ec.nv{animation:nv 2.4s ease-out}@keyframes nv{0%,35%{background:#FFF1CC}}
+/* panel de filtro */
+#pop{position:fixed;z-index:70;width:300px;max-width:calc(100vw - 20px);background:#fff;border:1px solid var(--bd);border-radius:18px;box-shadow:0 20px 50px rgba(28,43,51,.24);padding:14px;display:flex;flex-direction:column;gap:10px}
+#pop h4{margin:0;font:800 13px Montserrat}#pop input[type=search],#pop input[type=date]{width:100%;min-height:38px;border:1px solid #D5DCE0;border-radius:10px;padding:0 10px;font:600 12px Montserrat;background:#fff}
+.opl{max-height:min(280px,42vh);overflow:auto;margin:0 -6px;display:flex;flex-direction:column}
+.opl label{display:flex;align-items:flex-start;gap:9px;padding:7px 6px;border-radius:9px;cursor:pointer;font:600 11.5px/1.3 Montserrat}.opl label:hover{background:var(--soft)}
+.opl input,.sf input{width:17px;height:17px;accent-color:var(--te);flex:none;margin:0}.opl span{flex:1;overflow-wrap:anywhere}.opl small{color:var(--mu2);font:600 10.5px/1.6 Montserrat}
+.sf{display:flex;align-items:center;gap:9px;font:600 12px Montserrat;cursor:pointer}
+.rng{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rng label{font:600 10px Montserrat;color:var(--mu2);display:grid;gap:4px}
+.qk{display:flex;flex-wrap:wrap;gap:6px}.qk button{border:1px solid var(--bd);background:#fff;border-radius:999px;padding:7px 11px;font:700 10.5px Montserrat;cursor:pointer}.qk button.on{background:var(--te);border-color:var(--te);color:#fff}
+.pf{display:flex;gap:8px}.pf .cta{flex:1}
+/* ficha */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{min-height:46px;border:1px solid #D5DCE0;border-radius:12px;background:#fff;font:700 12px Montserrat;cursor:pointer;color:var(--mu2)}.seg button:hover{border-color:var(--te)}.seg button[aria-checked=true]{box-shadow:inset 0 0 0 1px currentColor}
+.w2{grid-column:span 2}.w3{grid-column:1/-1}.gr2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.fld .er{color:var(--no);font:600 10.5px Montserrat}.fld .av{color:var(--yet);font:600 10.5px Montserrat}
+/* tarjetas en pantallas chicas */
+.ecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ec{background:#fff;border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh);padding:16px;display:flex;flex-direction:column;gap:10px}
+.ec .hd{display:flex;gap:10px;align-items:flex-start}.ec .hd b{font:800 14px/1.2 Montserrat;display:block}.ec .hd small{font:700 11.5px Montserrat;color:var(--te)}.ec .hd .ico{margin-left:auto;flex:none;width:44px;height:44px}
+.ec p{margin:0;font-size:11.5px}.ec dl{margin:0;display:grid;grid-template-columns:96px 1fr;gap:6px 8px;font-size:11.5px}.ec dt{color:var(--mu2);font-weight:600}.ec dd{margin:0;font-weight:600}.ec .ml{font-size:11px}
+.ec select.tp{min-height:42px;font-size:12px}
+.solo{display:none}
+@media (max-width:999px){.bfil{display:inline-flex}.fgrid{display:none;width:100%;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fgrid.on{display:grid}.fgrid .ff{min-height:42px;margin:0;background:#fff;font-size:11.5px}.fgrid .ff.on{background:var(--te)}}
+@media (min-width:1000px){.fgrid{display:none}}
+@media (max-width:760px){.gr2{grid-template-columns:1fr}.w2{grid-column:auto}.srch{flex:1 1 100%}.hact .xl{display:none}.savebar{bottom:84px}.toast{bottom:92px;max-width:calc(100vw - 28px)}
+ #pop{left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto;max-width:none}.fld input,.fld select,.fld textarea,.fb .srch input,#pop input[type=search],#pop input[type=date]{font-size:16px}
+ .brand .bsep{display:none}.brand img.l1{height:32px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tri"><i></i><i></i><i></i></div>
+
+<div id="login">
+ <form class="lgc" id="lgf" autocomplete="on">
+  <div class="lgl"><img src="logo_codelco_ventanas.png" alt="Codelco Ventanas"><img src="logo_grc_transparente.png" alt="GRC Gestión Riesgos Codelco" style="height:34px;margin-left:auto"></div>
+  <div><h2>Registro de Empresas</h2><p>Empresas colaboradoras y sus contratos · Dirección de Seguridad y Salud Ocupacional</p></div>
+  <label class="fld"><span>Contraseña de acceso (la misma de Incidentes DVEN)</span><input type="password" id="lgpw" autocomplete="current-password" required></label>
+  <label class="fld"><span>Tu nombre (queda registrado en cada cambio que guardes)</span><select id="lgnm" required></select></label>
+  <div class="err" id="lgerr" role="alert"></div>
+  <button class="cta" type="submit" id="lgbtn">Entrar</button>
+ </form>
+</div>
+
+<nav class="rail" aria-label="Navegación principal">
+ <button type="button" class="rb" data-go="lista" aria-label="Lista de empresas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span class="lb">Lista de empresas<small>Filtrar y editar contratos</small></span></button>
+ <button type="button" class="rb" data-go="nueva" aria-label="Agregar empresa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lb">Agregar empresa</span></button>
+ <hr>
+ <button type="button" class="rb" data-hist aria-label="Últimas modificaciones"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lb">Últimas modificaciones</span></button>
+ <button type="button" class="rb" data-xls aria-label="Descargar Excel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="lb">Descargar Excel</span></button>
+ <a class="rb" href="https://codelco-ventanas.github.io/Portal_SSO/" aria-label="Regresar al Portal de Seguridad, Salud y Bienestar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="lb">Regresar al Portal<small>Seguridad, Salud y Bienestar</small></span></a>
+</nav>
+
+<header class="top">
+ <div class="brand"><img class="l1" src="logo_codelco_ventanas.png" alt="Codelco Ventanas"><span class="bsep"></span><div class="bt"><b>Registro de Empresas</b><small>División Ventanas · Dirección de Seguridad y Salud Ocupacional</small></div></div>
+ <div class="kp" id="kp"></div>
+ <span class="live" id="live">Conectando…</span>
+ <img class="grc" src="logo_grc_transparente.png" alt="GRC Gestión Riesgos Codelco">
+</header>
+
+<div class="page">
+ <div class="hrow"><h1 id="rt"></h1><div class="hact" id="hact"></div></div>
+ <main id="view"><div class="loading">Cargando…</div></main>
+ <footer><span>Dirección de Seguridad y Salud Ocupacional · División Ventanas</span><span>© 2026 Codelco Chile. Todos los derechos reservados</span></footer>
+</div>
+
+<div id="pop" role="dialog" aria-label="Filtro" hidden></div>
+<div id="lgs" hidden></div>
+<aside id="lgd" role="dialog" aria-labelledby="lgt" hidden>
+ <div class="lgh"><div><h2 id="lgt">Últimas modificaciones</h2><p>Quién cambió qué y cuándo</p></div><button type="button" class="lgx" data-histx aria-label="Cerrar">×</button></div>
+ <div class="lgb" id="lgb"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
+
+<script src="app.js?v=202612281100"></script>
+</body>
+</html>
