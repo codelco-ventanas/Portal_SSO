@@ -1,6 +1,6 @@
 -- Registro de Empresas DVEN · estructura de la base (Supabase)
 -- Las tablas son privadas: no tienen permisos ni políticas para el público. Todo pasa por las funciones
--- emp_*, que validan la misma contraseña de Incidentes DVEN (función inc_ok).
+-- emp_*, que validan la cuenta del MUP de quien está conectado con sso_quien() (ver supabase.sql de incidentes_DVEN).
 -- Este archivo no contiene datos de empresas ni de personas.
 
 create table if not exists public.emp_empresas (
@@ -40,23 +40,23 @@ create or replace function public.emp_txt(p text) returns text
 language sql immutable set search_path to 'public'
 as $$ select nullif(upper(regexp_replace(btrim(left(p, 600)), '\s+', ' ', 'g')), '') $$;
 
-create or replace function public.emp_datos(p_clave text) returns jsonb
+create or replace function public.emp_datos() returns jsonb
 language plpgsql stable security definer set search_path to 'public', 'extensions'
 as $$
 begin
-  if not public.inc_ok(p_clave) then raise exception 'acceso denegado' using errcode = '28000'; end if;
+  perform public.sso_quien();
   return coalesce((select jsonb_agg(to_jsonb(e) order by e.empresa, e.contrato, e.id) from public.emp_empresas e), '[]'::jsonb);
 end $$;
 
-create or replace function public.emp_guardar(p_clave text, p_fila jsonb, p_quien text, p_version timestamptz default null) returns jsonb
+create or replace function public.emp_guardar(p_fila jsonb, p_version timestamptz default null) returns jsonb
 language plpgsql security definer set search_path to 'public', 'extensions'
 as $$
 declare
   v_id integer := nullif(p_fila->>'id', '')::integer;
   v_old public.emp_empresas%rowtype;
   v_new public.emp_empresas%rowtype;
+  v_quien text := public.sso_quien();   -- valida el acceso; es el nombre que queda en el historial
 begin
-  if not public.inc_ok(p_clave) then raise exception 'acceso denegado' using errcode = '28000'; end if;
   if v_id is not null then
     select * into v_old from public.emp_empresas where id = v_id for update;
     if not found then return jsonb_build_object('ok', false, 'eliminada', true); end if;
@@ -94,49 +94,48 @@ begin
 
   if v_id is null then
     insert into public.emp_empresas (empresa, contrato, tipo, direccion, servicio, inicio, termino, correo_admin, asesor, correo_asesor, admin_codelco, subcontrato_de, actualizado, actualizado_por)
-    values (v_new.empresa, v_new.contrato, v_new.tipo, v_new.direccion, v_new.servicio, v_new.inicio, v_new.termino, v_new.correo_admin, v_new.asesor, v_new.correo_asesor, v_new.admin_codelco, v_new.subcontrato_de, clock_timestamp(), public.emp_txt(p_quien))
+    values (v_new.empresa, v_new.contrato, v_new.tipo, v_new.direccion, v_new.servicio, v_new.inicio, v_new.termino, v_new.correo_admin, v_new.asesor, v_new.correo_asesor, v_new.admin_codelco, v_new.subcontrato_de, clock_timestamp(), v_quien)
     returning * into v_new;
     insert into public.emp_historial (empresa_id, accion, quien, detalle)
-    values (v_new.id, 'crear', public.emp_txt(p_quien), jsonb_build_object('despues', to_jsonb(v_new)));
+    values (v_new.id, 'crear', v_quien, jsonb_build_object('despues', to_jsonb(v_new)));
   else
     update public.emp_empresas set empresa = v_new.empresa, contrato = v_new.contrato, tipo = v_new.tipo, direccion = v_new.direccion, servicio = v_new.servicio,
       inicio = v_new.inicio, termino = v_new.termino, correo_admin = v_new.correo_admin, asesor = v_new.asesor, correo_asesor = v_new.correo_asesor,
-      admin_codelco = v_new.admin_codelco, subcontrato_de = v_new.subcontrato_de, actualizado = clock_timestamp(), actualizado_por = public.emp_txt(p_quien)
+      admin_codelco = v_new.admin_codelco, subcontrato_de = v_new.subcontrato_de, actualizado = clock_timestamp(), actualizado_por = v_quien
     where id = v_id returning * into v_new;
     insert into public.emp_historial (empresa_id, accion, quien, detalle)
-    values (v_id, 'editar', public.emp_txt(p_quien), jsonb_build_object('antes', to_jsonb(v_old), 'despues', to_jsonb(v_new)));
+    values (v_id, 'editar', v_quien, jsonb_build_object('antes', to_jsonb(v_old), 'despues', to_jsonb(v_new)));
   end if;
   return jsonb_build_object('ok', true, 'fila', to_jsonb(v_new));
 end $$;
 
-create or replace function public.emp_eliminar(p_clave text, p_id integer, p_quien text) returns jsonb
+create or replace function public.emp_eliminar(p_id integer) returns jsonb
 language plpgsql security definer set search_path to 'public', 'extensions'
 as $$
-declare v_old jsonb; v_hijo public.emp_empresas%rowtype; v_new public.emp_empresas%rowtype;
+declare v_old jsonb; v_hijo public.emp_empresas%rowtype; v_new public.emp_empresas%rowtype; v_quien text := public.sso_quien();
 begin
-  if not public.inc_ok(p_clave) then raise exception 'acceso denegado' using errcode = '28000'; end if;
   -- sus subcontratos quedan como contratos principales, con registro en el historial
   for v_hijo in select * from public.emp_empresas where subcontrato_de = p_id for update loop
-    update public.emp_empresas set subcontrato_de = null, actualizado = clock_timestamp(), actualizado_por = public.emp_txt(p_quien) where id = v_hijo.id returning * into v_new;
+    update public.emp_empresas set subcontrato_de = null, actualizado = clock_timestamp(), actualizado_por = v_quien where id = v_hijo.id returning * into v_new;
     insert into public.emp_historial (empresa_id, accion, quien, detalle)
-    values (v_hijo.id, 'editar', public.emp_txt(p_quien), jsonb_build_object('antes', to_jsonb(v_hijo), 'despues', to_jsonb(v_new)));
+    values (v_hijo.id, 'editar', v_quien, jsonb_build_object('antes', to_jsonb(v_hijo), 'despues', to_jsonb(v_new)));
   end loop;
   delete from public.emp_empresas e where e.id = p_id returning to_jsonb(e) into v_old;
   if v_old is null then return jsonb_build_object('ok', false); end if;
-  insert into public.emp_historial (empresa_id, accion, quien, detalle) values (p_id, 'eliminar', public.emp_txt(p_quien), jsonb_build_object('antes', v_old));
+  insert into public.emp_historial (empresa_id, accion, quien, detalle) values (p_id, 'eliminar', v_quien, jsonb_build_object('antes', v_old));
   return jsonb_build_object('ok', true);
 end $$;
 
-create or replace function public.emp_historial_lista(p_clave text, p_limite integer default 200) returns jsonb
+create or replace function public.emp_historial_lista(p_limite integer default 200) returns jsonb
 language plpgsql stable security definer set search_path to 'public', 'extensions'
 as $$
 begin
-  if not public.inc_ok(p_clave) then raise exception 'acceso denegado' using errcode = '28000'; end if;
+  perform public.sso_quien();
   return coalesce((select jsonb_agg(to_jsonb(h) order by h.id desc)
                    from (select * from public.emp_historial order by id desc limit least(greatest(p_limite, 1), 1000)) h), '[]'::jsonb);
 end $$;
 
-revoke all on function public.emp_txt(text), public.emp_datos(text), public.emp_guardar(text, jsonb, text, timestamptz),
-  public.emp_eliminar(text, integer, text), public.emp_historial_lista(text, integer) from public, anon, authenticated;
-grant execute on function public.emp_datos(text), public.emp_guardar(text, jsonb, text, timestamptz),
-  public.emp_eliminar(text, integer, text), public.emp_historial_lista(text, integer) to anon, authenticated;
+revoke all on function public.emp_txt(text), public.emp_datos(), public.emp_guardar(jsonb, timestamptz),
+  public.emp_eliminar(integer), public.emp_historial_lista(integer) from public, anon, authenticated;
+grant execute on function public.emp_datos(), public.emp_guardar(jsonb, timestamptz),
+  public.emp_eliminar(integer), public.emp_historial_lista(integer) to anon, authenticated;

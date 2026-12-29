@@ -1,6 +1,6 @@
 /* Registro de Empresas DVEN
    Página estática (GitHub Pages) + Supabase. Las tablas son privadas: todo pasa por las funciones emp_*,
-   que validan la contraseña de acceso, la misma de Incidentes DVEN (ver supabase.sql). */
+   que validan la cuenta de quien está conectado (ver supabase.sql). */
 'use strict';
 const SUPABASE_URL = 'https://tsobrsncdktekjjfdnaf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_S7CUosrgZrqYTfnLZqHYPg_dUhNKkeK';
@@ -10,9 +10,6 @@ const EXCELJS = ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js
 const TIPOS = [['PERMANENTE', 'Permanente'], ['NO PERMANENTE', 'No permanente'], ['PROVEEDOR', 'Proveedor']];
 const DIRS = ['SUPERINTENDENCIA DE OPERACIONES', 'SUPERINTENDENCIA DE MANTENIMIENTO Y PROYECTOS', 'DIRECCIÓN DE SERVICIOS Y LOGÍSTICA', 'DIRECCIÓN DE ABASTECIMIENTO',
   'DIRECCIÓN DE SEGURIDAD Y SALUD OCUPACIONAL', 'DIRECCIÓN DE GESTIÓN PERSONAS', 'DIRECCIÓN GESTIÓN COMUNITARIA', 'DIRECCIÓN DE COMUNICACIONES', 'DIRECCIÓN DE AMBIENTE Y TERRITORIO'];
-/* Personas que ingresan a la página (las mismas de Incidentes DVEN) */
-const USUARIOS = ['JIMENA BARRALES SKOLJAREV', 'ANDRÉS GUERRA CISTERNAS', 'CARLOS ARAYA JOFRÉ', 'JUDITH OLMOS FERRADA', 'VALERIA SOTO CONTRERAS', 'IAN VEGA MENDOZA',
-  'DIEGO VILLARROEL NAVARRO', 'SEBASTIÁN VÍLCHES', 'PAULO LEMUS VILLALOBOS', 'JAVIERA SÁEZ AHUMADA'].sort((a, b) => a.localeCompare(b, 'es'));
 const LBL = { empresa: 'Empresa', contrato: 'N° de contrato', tipo: 'Tipo de empresa', direccion: 'Dirección / Superintendencia', servicio: 'Nombre del contrato', inicio: 'Inicio de contrato', termino: 'Término de contrato',
   admin_codelco: 'Administrador de contrato Codelco', correo_admin: 'Correo administrador de contrato EECC', asesor: 'Asesor de prevención de riesgos', correo_asesor: 'Correo asesor de prevención', subcontrato_de: 'Subcontrato de' };
 /* columnas de la tabla: [campo, título, ancho, tiene filtro] */
@@ -53,17 +50,27 @@ function modal(title, text, buttons) {
 }
 
 /* ---------------- datos ---------------- */
-let CLAVE = localStorage.getItem('inc_clave') || '', QUIEN = localStorage.getItem('inc_nombre') || '';
+/* Sesión: la misma cuenta del MUP y del Reporte de Incidentes, que comparten 'mup_sesion' por estar en el mismo sitio.
+   La base decide quién puede entrar (tabla sso_acceso) y anota el nombre de la cuenta en cada cambio. */
+const TK = 'mup_sesion';
+const leerSesion = () => { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } };
+const guardarSesion = t => { try { t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); } catch (e) { } };
+try { ['inc_clave', 'inc_nombre'].forEach(k => localStorage.removeItem(k)); } catch (e) { }   // contraseña compartida que se usaba antes
+let TOKEN = leerSesion(), QUIEN = '';
 let EM = [], LOADED = false;
 async function llamar(fn, args) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(TOKEN ? { 'x-mup-sesion': TOKEN } : {}) }, body: JSON.stringify(args) });
   const d = await r.json().catch(() => null);
   if (!r.ok) { const e = new Error((d && d.message) || `error ${r.status}`); e.code = d && d.code; throw e; }
   return d;
 }
 async function rpc(fn, args) {
-  try { return await llamar(fn, { p_clave: CLAVE, ...args }); }
-  catch (e) { if (e.code === '28000' || /acceso denegado/.test(e.message)) salir(true); throw e; }
+  try { return await llamar(fn, args); }
+  catch (e) {
+    if (e.code === '28000') salir('Tu sesión venció. Vuelve a ingresar.', true);
+    else if (e.code === '42501') salir('Tu cuenta ya no tiene acceso a esta sección.');
+    throw e;
+  }
 }
 async function cargar() { EM = await rpc('emp_datos', {}); LOADED = true; setLive(true); }
 function setLive(ok) { const l = $('#live'); l.className = 'live ' + (ok ? 'ok' : 'err'); l.textContent = ok ? 'En vivo' : 'Sin conexión'; }
@@ -238,7 +245,7 @@ async function cambiarTipo(sel) {
   const e = EM.find(x => x.id === +sel.dataset.tipo), nuevo = sel.value; if (!e || e.tipo === nuevo) return;
   sel.disabled = true;
   try {
-    const r = await rpc('emp_guardar', { p_fila: { id: e.id, tipo: nuevo }, p_quien: QUIEN, p_version: e.actualizado });
+    const r = await rpc('emp_guardar', { p_fila: { id: e.id, tipo: nuevo }, p_version: e.actualizado });
     if (r.ok) { poner(r.fila); toast(`${e.empresa} · ${e.contrato || 'sin contrato'}: ahora es ${tipoTxt(nuevo).toLowerCase()}`); }
     else { await cargar(); toast(r.conflicto ? `${r.por || 'Otra persona'} modificó esta empresa recién. Se actualizó la lista: revisa y vuelve a elegir.` : 'Esta empresa ya fue eliminada.', true); }
   } catch (x) { toast('No se guardó el tipo: ' + errTxt(x), true); }
@@ -309,7 +316,7 @@ async function guardar(forzar, quedarse) {
   }
   F0.busy = true; $('#gb').disabled = true; $('#msg').textContent = 'Guardando…';
   try {
-    const r = await rpc('emp_guardar', { p_fila: { ...f, ...(F0.id ? { id: F0.id } : {}) }, p_quien: QUIEN, p_version: forzar ? null : F0.version });
+    const r = await rpc('emp_guardar', { p_fila: { ...f, ...(F0.id ? { id: F0.id } : {}) }, p_version: forzar ? null : F0.version });
     if (r.ok) { poner(r.fila); F0.dirty = false; NUEVA = r.fila.id; toast(F0.id ? 'Cambios guardados' : 'Empresa agregada'); if (!quedarse) ir('lista'); return true; }
     if (r.eliminada) { toast('Otra persona eliminó esta empresa. No se guardaron los cambios.', true); F0.dirty = false; await cargar(); ir('lista'); return false; }
     F0.busy = false; estadoGuardar();
@@ -323,7 +330,7 @@ async function guardar(forzar, quedarse) {
 async function borrar() {
   const o = FORM && EM.find(e => e.id === FORM.id); if (!o) return;
   if (await modal('¿Eliminar este registro?', `Se quitará <b>${esc(o.empresa)}</b>, contrato ${esc(o.contrato || 'sin número')}, de la lista. Queda anotado en Últimas modificaciones.${hijos(o.id).length ? ` Sus subcontratos (${hijos(o.id).map(x => esc(x.empresa)).join(', ')}) quedarán como contratos principales.` : ''}`, [{ t: 'Eliminar', v: 1, cls: 'danger' }, { t: 'Cancelar', v: 0, cls: 'ghost2' }]) !== 1) return;
-  try { await rpc('emp_eliminar', { p_id: o.id, p_quien: QUIEN }); if (hijos(o.id).length) await cargar().catch(() => {}); EM = EM.filter(e => e.id !== o.id); FORM.dirty = false; toast('Registro eliminado'); ir('lista'); } catch (e) { toast('No se pudo eliminar: ' + errTxt(e), true); }
+  try { await rpc('emp_eliminar', { p_id: o.id }); if (hijos(o.id).length) await cargar().catch(() => {}); EM = EM.filter(e => e.id !== o.id); FORM.dirty = false; toast('Registro eliminado'); ir('lista'); } catch (e) { toast('No se pudo eliminar: ' + errTxt(e), true); }
 }
 
 /* ---------------- historial ---------------- */
@@ -423,32 +430,85 @@ document.addEventListener('mouseover', e => {
 document.addEventListener('click', e => { const el = e.target.closest('button, a, select, input[type=checkbox], input[type=date], tr[data-id]'); if (el && !el.disabled) sonar('clic', .55); }, true);
 
 /* ---------------- acceso ---------------- */
-function salir(expirada) {
-  CLAVE = ''; localStorage.removeItem('inc_clave'); LOADED = false; EM = []; if (FORM) FORM.dirty = false; cerrarPop(); cerrarHist();
-  $('#view').innerHTML = ''; $('#kp').innerHTML = '';
-  $('#login').hidden = false; $('#lgpw').value = ''; $('#lgnm').value = USUARIOS.includes(QUIEN) ? QUIEN : ''; $('#lgerr').textContent = expirada ? 'La contraseña cambió o ya no es válida. Ingresa de nuevo.' : ''; $('#lgpw').focus();
+const RED = 'No se pudo conectar. Revisa tu conexión a internet y vuelve a intentarlo.';
+let OCUPADO = false, PEND = '';
+function verLogin(msg, ok, espera) {
+  $('#login').hidden = false; $('#lgk').hidden = !!espera; $('#lgw').hidden = !espera;
+  $('#lgerr').textContent = msg || ''; $('#lgerr').classList.toggle('ok', !!ok);
+  if (!espera) $($('#lgus').value ? '#lgpw' : '#lgus').focus();
 }
+/* conservar: si la sesión venció con cambios sin guardar, la ficha queda abierta detrás y sigue ahí al volver a ingresar */
+function salir(msg, conservar, ok) {
+  const queda = conservar && FORM && FORM.dirty;
+  if (queda) PEND = QUIEN || PEND; else { PEND = ''; if (FORM) FORM.dirty = false; FORM = null; EM = []; $('#view').innerHTML = ''; $('#kp').innerHTML = ''; }
+  if (TOKEN && leerSesion() === TOKEN) guardarSesion('');
+  TOKEN = ''; QUIEN = ''; LOADED = false; $('#usr').hidden = true; cerrarMenu(); cerrarPop(); cerrarHist();
+  verLogin(queda ? 'Tu sesión venció. Vuelve a ingresar: tus cambios sin guardar siguen aquí.' : msg, ok);
+}
+/* nueva: la sesión se acaba de abrir en esta página (si la cuenta no tiene acceso, se cierra) */
+async function iniciar(nueva) {
+  verLogin('', false, true);
+  let y;
+  try { y = await llamar('sso_sesion', {}); } catch (e) { console.error(e); return verLogin(RED); }
+  if (!y) return salir('Tu sesión venció. Vuelve a ingresar.', !!PEND);
+  if (!y.acceso) {
+    if (nueva) await llamar('mup_salir', {}).catch(() => { });
+    TOKEN = ''; $('#lgus').value = '';
+    return verLogin(`La cuenta ${y.correo} no tiene acceso a esta sección. Puedes ingresar con otra cuenta o regresar al Portal.`);
+  }
+  QUIEN = y.nombre; guardarSesion(TOKEN);
+  const p = QUIEN.split(/\s+/), b = $('#usr'), nom = QUIEN.toLowerCase();
+  b.textContent = p[0][0] + ((p.length > 2 ? p[p.length - 2] : p[1]) || ' ')[0]; b.title = QUIEN; b.setAttribute('aria-label', 'Cuenta de ' + nom); b.hidden = false;
+  $('#usm').innerHTML = `<b>${esc(nom)}</b><p>${esc(y.correo)}</p><button type="button">Cerrar sesión</button>`; $('#usm button').onclick = cerrarSesion;
+  const queda = PEND === QUIEN && FORM && FORM.dirty; PEND = ''; $('#login').hidden = true;
+  if (!queda && FORM) { FORM.dirty = false; FORM = null; }
+  try { await cargar(); if (queda) kpis(); else render(); }
+  catch (e) { if (!TOKEN) return; setLive(false); if (queda) toast('No se pudieron cargar los datos: ' + errTxt(e), true); else $('#view').innerHTML = `<div class="cd"><div class="empty">No se pudieron cargar los datos: ${esc(errTxt(e))}</div></div>`; }
+}
+const correoLg = () => { const v = $('#lgus').value.trim().toLowerCase(); return v && !v.includes('@') ? v + '@codelco.cl' : v; };
 $('#lgf').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const pw = $('#lgpw').value, nm = $('#lgnm').value.trim(), b = $('#lgbtn');
-  if (!nm) { $('#lgerr').textContent = 'Elige tu nombre para registrar tus cambios.'; return; }
-  b.disabled = true; b.textContent = 'Verificando…'; $('#lgerr').textContent = '';
+  ev.preventDefault(); if (OCUPADO) return;
+  const us = correoLg(), k = $('#lgpw').value.trim(), b = $('#lgbtn'); $('#lgsm').textContent = '';
+  if (!us) { verLogin('Escribe tu usuario: es tu correo.'); return; }
+  if (!k) { verLogin('Escribe tu clave. Si aún no tienes una, pulsa «Solicitar clave».'); return; }
+  OCUPADO = true; b.disabled = true; b.textContent = 'Ingresando…'; $('#lgerr').textContent = '';
   try {
-    if (!await llamar('inc_login', { p_clave: pw })) { $('#lgerr').textContent = 'Contraseña incorrecta.'; return; }
-    CLAVE = pw; QUIEN = nm; localStorage.setItem('inc_clave', pw); localStorage.setItem('inc_nombre', nm);
-    await iniciar();
-  } catch (e) { $('#lgerr').textContent = errTxt(e); }
-  finally { b.disabled = false; b.textContent = 'Entrar'; }
+    const r = await llamar('mup_entrar', { p_correo: us, p_clave: k });
+    if (!r.ok) { verLogin(r.error); return; }
+    TOKEN = r.sesion; $('#lgpw').value = ''; await iniciar(true);
+  } catch (e) { console.error(e); verLogin(RED); }
+  finally { OCUPADO = false; b.disabled = false; b.textContent = 'Ingresar'; }
 });
-async function iniciar() {
-  $('#login').hidden = true;
-  try { await cargar(); render(); } catch (e) { if (CLAVE) { setLive(false); $('#view').innerHTML = `<div class="cd"><div class="empty">No se pudieron cargar los datos: ${esc(errTxt(e))}</div></div>`; } }
+$('#lgsc').addEventListener('click', async () => {
+  if (OCUPADO) return; const us = correoLg(), b = $('#lgsc'), m = $('#lgsm'); m.textContent = '';
+  if (!us) { verLogin('Primero escribe tu usuario: es tu correo.'); return; }
+  OCUPADO = true; b.disabled = true; b.textContent = 'Enviando…'; $('#lgerr').textContent = '';
+  let r; try { r = await llamar('mup_solicitar', { p_correo: us }); } catch (e) { console.error(e); r = { error: RED }; }
+  OCUPADO = false; b.disabled = false; b.textContent = 'Solicitar clave'; m.classList.toggle('no', !r.ok);
+  m.innerHTML = r.ok ? `${r.reciente ? 'Hace un momento enviamos' : 'Enviamos'} un correo a <b>${esc(r.correo)}</b> con el enlace para crear tu clave. Vence en 24 horas. Cuando la crees, vuelve a esta página. Si no llega en unos minutos, revisa el correo no deseado.` : esc(r.error || RED);
+  m.scrollIntoView({ block: 'nearest' });
+});
+/* si mientras tanto ingresa en el MUP o crea su clave en otra pestaña, entra aquí sin escribirla de nuevo */
+window.addEventListener('storage', e => { if (e.key === TK && e.newValue && !TOKEN && !OCUPADO) { TOKEN = e.newValue; iniciar(); } });
+/* menú de la cuenta */
+function cerrarMenu() { $('#usm').hidden = true; $('#usr').setAttribute('aria-expanded', 'false'); }
+$('#usr').addEventListener('click', () => {
+  const m = $('#usm'); if (!m.hidden) return cerrarMenu();
+  m.hidden = false; const r = $('#usr').getBoundingClientRect(); m.style.top = r.bottom + 8 + 'px'; m.style.left = Math.max(12, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 12)) + 'px';
+  $('#usr').setAttribute('aria-expanded', 'true'); $('#usm button').focus();
+});
+document.addEventListener('pointerdown', e => { if (!$('#usm').hidden && !e.target.closest('#usm,#usr')) cerrarMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#usm').hidden) { cerrarMenu(); $('#usr').focus(); } });
+async function cerrarSesion() {
+  cerrarMenu();
+  if (FORM && FORM.dirty && !(await modal('Tienes cambios sin guardar', 'Si cierras la sesión ahora, se pierden.', [{ t: 'Cerrar sesión igual', v: 1, cls: 'danger' }, { t: 'Seguir editando', v: 0, cls: 'ghost2' }]))) return;
+  await llamar('mup_salir', {}).catch(() => { });
+  salir('Cerraste tu sesión, también en el MUP y en el Reporte de Incidentes.', false, true);
 }
 /* actualización automática cada minuto (si no hay una edición en curso) */
 setInterval(async () => {
-  if (!CLAVE || document.hidden || V !== 'lista' || POP || $('.modal') || (document.activeElement && document.activeElement.matches('select.tp'))) return;
-  if (!LOADED) return iniciar();
-  try { const a = JSON.stringify(EM); await cargar(); if (JSON.stringify(EM) !== a && V === 'lista') { kpis(); pintarLista(); } } catch (e) { if (CLAVE) setLive(false); }
+  if (!TOKEN || !QUIEN || document.hidden || V !== 'lista' || POP || $('.modal') || (document.activeElement && document.activeElement.matches('select.tp'))) return;
+  if (!LOADED) return cargar().then(render).catch(() => { });
+  try { const a = JSON.stringify(EM); await cargar(); if (JSON.stringify(EM) !== a && V === 'lista') { kpis(); pintarLista(); } } catch (e) { if (TOKEN) setLive(false); }
 }, 60000);
-$('#lgnm').innerHTML = '<option value="">Elige tu nombre…</option>' + USUARIOS.map(u => `<option ${u === QUIEN ? 'selected' : ''}>${esc(u)}</option>`).join('');
-if (CLAVE && USUARIOS.includes(QUIEN)) iniciar(); else { CLAVE = ''; $('#lgpw').focus(); }
+if (TOKEN) iniciar(); else verLogin();
