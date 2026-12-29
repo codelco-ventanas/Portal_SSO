@@ -28,6 +28,9 @@ create table if not exists public.emp_historial (
   detalle jsonb,
   creado timestamptz not null default now()
 );
+-- subcontrato: apunta al registro (empresa y contrato) principal
+alter table public.emp_empresas add column if not exists subcontrato_de integer references public.emp_empresas(id) on delete set null;
+create index if not exists emp_empresas_subcontrato on public.emp_empresas (subcontrato_de);
 alter table public.emp_empresas enable row level security;
 alter table public.emp_historial enable row level security;
 revoke all on public.emp_empresas, public.emp_historial from public, anon, authenticated;
@@ -74,17 +77,31 @@ begin
   v_new.asesor := public.emp_txt(p_fila->>'asesor');
   v_new.correo_asesor := public.emp_txt(p_fila->>'correo_asesor');
   v_new.admin_codelco := public.emp_txt(p_fila->>'admin_codelco');
+  v_new.subcontrato_de := nullif(p_fila->>'subcontrato_de', '')::integer;
+  if v_new.subcontrato_de is not null then
+    if not exists (select 1 from public.emp_empresas where id = v_new.subcontrato_de) then
+      raise exception 'la empresa principal elegida ya no existe en el registro';
+    end if;
+    -- no puede ser subcontrato de sí misma ni de uno de sus propios subcontratos
+    if v_id is not null and exists (
+      with recursive arriba as (
+        select id, subcontrato_de from public.emp_empresas where id = v_new.subcontrato_de
+        union select e.id, e.subcontrato_de from public.emp_empresas e join arriba a on e.id = a.subcontrato_de)
+      select 1 from arriba where id = v_id) then
+      raise exception 'una empresa no puede ser subcontrato de sí misma ni de uno de sus subcontratos';
+    end if;
+  end if;
 
   if v_id is null then
-    insert into public.emp_empresas (empresa, contrato, tipo, direccion, servicio, inicio, termino, correo_admin, asesor, correo_asesor, admin_codelco, actualizado, actualizado_por)
-    values (v_new.empresa, v_new.contrato, v_new.tipo, v_new.direccion, v_new.servicio, v_new.inicio, v_new.termino, v_new.correo_admin, v_new.asesor, v_new.correo_asesor, v_new.admin_codelco, clock_timestamp(), public.emp_txt(p_quien))
+    insert into public.emp_empresas (empresa, contrato, tipo, direccion, servicio, inicio, termino, correo_admin, asesor, correo_asesor, admin_codelco, subcontrato_de, actualizado, actualizado_por)
+    values (v_new.empresa, v_new.contrato, v_new.tipo, v_new.direccion, v_new.servicio, v_new.inicio, v_new.termino, v_new.correo_admin, v_new.asesor, v_new.correo_asesor, v_new.admin_codelco, v_new.subcontrato_de, clock_timestamp(), public.emp_txt(p_quien))
     returning * into v_new;
     insert into public.emp_historial (empresa_id, accion, quien, detalle)
     values (v_new.id, 'crear', public.emp_txt(p_quien), jsonb_build_object('despues', to_jsonb(v_new)));
   else
     update public.emp_empresas set empresa = v_new.empresa, contrato = v_new.contrato, tipo = v_new.tipo, direccion = v_new.direccion, servicio = v_new.servicio,
       inicio = v_new.inicio, termino = v_new.termino, correo_admin = v_new.correo_admin, asesor = v_new.asesor, correo_asesor = v_new.correo_asesor,
-      admin_codelco = v_new.admin_codelco, actualizado = clock_timestamp(), actualizado_por = public.emp_txt(p_quien)
+      admin_codelco = v_new.admin_codelco, subcontrato_de = v_new.subcontrato_de, actualizado = clock_timestamp(), actualizado_por = public.emp_txt(p_quien)
     where id = v_id returning * into v_new;
     insert into public.emp_historial (empresa_id, accion, quien, detalle)
     values (v_id, 'editar', public.emp_txt(p_quien), jsonb_build_object('antes', to_jsonb(v_old), 'despues', to_jsonb(v_new)));
@@ -95,9 +112,15 @@ end $$;
 create or replace function public.emp_eliminar(p_clave text, p_id integer, p_quien text) returns jsonb
 language plpgsql security definer set search_path to 'public', 'extensions'
 as $$
-declare v_old jsonb;
+declare v_old jsonb; v_hijo public.emp_empresas%rowtype; v_new public.emp_empresas%rowtype;
 begin
   if not public.inc_ok(p_clave) then raise exception 'acceso denegado' using errcode = '28000'; end if;
+  -- sus subcontratos quedan como contratos principales, con registro en el historial
+  for v_hijo in select * from public.emp_empresas where subcontrato_de = p_id for update loop
+    update public.emp_empresas set subcontrato_de = null, actualizado = clock_timestamp(), actualizado_por = public.emp_txt(p_quien) where id = v_hijo.id returning * into v_new;
+    insert into public.emp_historial (empresa_id, accion, quien, detalle)
+    values (v_hijo.id, 'editar', public.emp_txt(p_quien), jsonb_build_object('antes', to_jsonb(v_hijo), 'despues', to_jsonb(v_new)));
+  end loop;
   delete from public.emp_empresas e where e.id = p_id returning to_jsonb(e) into v_old;
   if v_old is null then return jsonb_build_object('ok', false); end if;
   insert into public.emp_historial (empresa_id, accion, quien, detalle) values (p_id, 'eliminar', public.emp_txt(p_quien), jsonb_build_object('antes', v_old));

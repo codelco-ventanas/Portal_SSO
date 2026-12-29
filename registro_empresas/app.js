@@ -14,11 +14,11 @@ const DIRS = ['SUPERINTENDENCIA DE OPERACIONES', 'SUPERINTENDENCIA DE MANTENIMIE
 const USUARIOS = ['JIMENA BARRALES SKOLJAREV', 'ANDRÉS GUERRA CISTERNAS', 'CARLOS ARAYA JOFRÉ', 'JUDITH OLMOS FERRADA', 'VALERIA SOTO CONTRERAS', 'IAN VEGA MENDOZA',
   'DIEGO VILLARROEL NAVARRO', 'SEBASTIÁN VÍLCHES', 'PAULO LEMUS VILLALOBOS', 'JAVIERA SÁEZ AHUMADA'].sort((a, b) => a.localeCompare(b, 'es'));
 const LBL = { empresa: 'Empresa', contrato: 'N° de contrato', tipo: 'Tipo de empresa', direccion: 'Dirección / Superintendencia', servicio: 'Nombre del contrato', inicio: 'Inicio de contrato', termino: 'Término de contrato',
-  admin_codelco: 'Administrador de contrato Codelco', correo_admin: 'Correo administrador de contrato EECC', asesor: 'Asesor de prevención de riesgos', correo_asesor: 'Correo asesor de prevención' };
+  admin_codelco: 'Administrador de contrato Codelco', correo_admin: 'Correo administrador de contrato EECC', asesor: 'Asesor de prevención de riesgos', correo_asesor: 'Correo asesor de prevención', subcontrato_de: 'Subcontrato de' };
 /* columnas de la tabla: [campo, título, ancho, tiene filtro] */
 const COLS = [['empresa', 'Empresa', 12, 1], ['contrato', 'N° contrato', 7.6, 1], ['tipo', 'Tipo', 11.2, 1], ['direccion', 'Dirección / Superint.', 12, 1], ['servicio', 'Nombre contrato', 14.6, 1], ['inicio', 'Inicio', 7.4, 1],
   ['termino', 'Término', 9.4, 1], ['admin_codelco', 'Adm. contrato Codelco', 10, 1], ['correo_admin', 'Correo adm. EECC', 10, 0], ['asesor', 'Asesor prevención y correo', 12, 1]];
-const FILTROS = COLS.filter(c => c[3]).map(c => c[0]), FECHA = { inicio: 1, termino: 1 }, VACIO = '\u0000';
+const SUB = 'subcontrato_de', FILTROS = [...COLS.filter(c => c[3]).map(c => c[0]), SUB], FECHA = { inicio: 1, termino: 1 }, VACIO = '\u0000';
 const AVISO = 90;   /* días de anticipación para "por vencer" */
 
 /* ---------------- utilidades ---------------- */
@@ -68,6 +68,11 @@ async function rpc(fn, args) {
 async function cargar() { EM = await rpc('emp_datos', {}); LOADED = true; setLive(true); }
 function setLive(ok) { const l = $('#live'); l.className = 'live ' + (ok ? 'ok' : 'err'); l.textContent = ok ? 'En vivo' : 'Sin conexión'; }
 function poner(fila) { const i = EM.findIndex(e => e.id === fila.id); if (i < 0) EM.push(fila); else EM[i] = fila; }
+/* subcontratos: subcontrato_de guarda el id del registro (empresa y contrato) principal */
+const nomC = e => `${e.empresa} · ${e.contrato || 'sin contrato'}`;
+const padre = e => e[SUB] ? EM.find(x => x.id === e[SUB]) : null;
+const hijos = id => EM.filter(e => e[SUB] === id).sort((a, b) => cmp(a.empresa, b.empresa));
+const subTxt = id => { const p = EM.find(x => x.id === +id); return p ? nomC(p) : '(registro eliminado)'; };
 const errTxt = e => /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'No hay conexión. Revisa tu internet y vuelve a intentarlo.' : e.message;
 
 function vigencia(e, hoy = hoyISO()) {
@@ -85,6 +90,7 @@ let F = nuevoF(), Q = '', ORD = { k: 'empresa', d: 1 }, POP = null, NUEVA = null
 const activo = k => FECHA[k] ? !!(F[k].d || F[k].h || F[k].sin || F[k].est) : F[k].size > 0;
 function pasa(e, k) {
   if (!activo(k)) return true;
+  if (k === SUB) return F[k].has(e[k] ? 'S' : 'P') || (!!e[k] && F[k].has(String(e[k])));
   if (!FECHA[k]) return F[k].has(e[k] || VACIO);
   const f = F[k], v = e[k];
   if (!v) return f.sin;
@@ -95,7 +101,7 @@ function pasa(e, k) {
 }
 function busca(e) {
   if (!Q.trim()) return true;
-  const t = plano(Object.keys(LBL).map(k => FECHA[k] ? fmt(e[k]) : e[k]).join(' ')); return plano(Q).split(/\s+/).filter(Boolean).every(p => t.includes(p));
+  const t = plano(Object.keys(LBL).map(k => FECHA[k] ? fmt(e[k]) : k === SUB ? (e[k] ? 'SUBCONTRATO ' + subTxt(e[k]) : '') : e[k]).join(' ')); return plano(Q).split(/\s+/).filter(Boolean).every(p => t.includes(p));
 }
 const filtradas = (menos) => EM.filter(e => busca(e) && FILTROS.every(k => k === menos || pasa(e, k)));
 function lista() {
@@ -103,7 +109,7 @@ function lista() {
   return filtradas().sort((a, b) => { const x = a[k] || '', y = b[k] || ''; if (!x !== !y) return x ? -1 : 1; return d * cmp(x, y) || cmp(a.empresa, b.empresa) || cmp(a.contrato || '', b.contrato || ''); });
 }
 const EST = [['ven', 'Vencidos'], ['30', 'Vencen en 30 días'], ['90', 'Vencen en 90 días']];
-const valTxt = (k, v) => v === VACIO ? '(Sin dato)' : k === 'tipo' ? tipoTxt(v) : v;
+const valTxt = (k, v) => v === VACIO ? '(Sin dato)' : k === 'tipo' ? tipoTxt(v) : k !== SUB ? v : v === 'P' ? 'Contratos principales' : v === 'S' ? 'Todos los subcontratos' : 'De ' + subTxt(v);
 function resumen(k) {
   if (!activo(k)) return FECHA[k] ? 'Todas' : 'Todos';
   if (!FECHA[k]) return F[k].size === 1 ? valTxt(k, [...F[k]][0]) : `${F[k].size} elegidos`;
@@ -123,7 +129,7 @@ function abrirPop(k, btn) {
      <label class="sf"><input type="checkbox" data-sin ${f.sin ? 'checked' : ''}> Sin fecha registrada</label>`;
   } else {
     p.innerHTML = `<h4>${esc(LBL[k])}</h4><input type="search" placeholder="Buscar en la lista…" aria-label="Buscar en la lista" data-pq><div class="opl"></div>`;
-    opciones(''); if (new Set(EM.map(e => e[k])).size <= 8) $('[data-pq]', p).hidden = true;
+    opciones(''); if (new Set(EM.map(e => e[k])).size <= 8 || k === SUB) $('[data-pq]', p).hidden = true;
   }
   p.insertAdjacentHTML('beforeend', '<div class="pf"><button type="button" class="cta sm ghost2" data-plimpiar>Limpiar</button><button type="button" class="cta sm te" data-plisto>Listo</button></div>');
   const r = btn.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
@@ -131,9 +137,10 @@ function abrirPop(k, btn) {
   if (ancha()) { const q = $('[data-pq]:not([hidden])', p) || $('input,button', p); q.focus(); }
 }
 function opciones(q) {
-  const k = POP, n = new Map(); filtradas(k).forEach(e => { const v = e[k] || VACIO; n.set(v, (n.get(v) || 0) + 1); });
+  const k = POP, n = new Map(), mas = v => n.set(v, (n.get(v) || 0) + 1); if (k === SUB) { n.set('P', 0); n.set('S', 0); }
+  filtradas(k).forEach(e => { if (k !== SUB) return mas(e[k] || VACIO); mas(e[k] ? 'S' : 'P'); if (e[k]) mas(String(e[k])); });
   F[k].forEach(v => { if (!n.has(v)) n.set(v, 0); });
-  const orden = k === 'tipo' ? (a, b) => TIPOS.findIndex(t => t[0] === a) - TIPOS.findIndex(t => t[0] === b) : (a, b) => a === VACIO ? 1 : b === VACIO ? -1 : cmp(a, b);
+  const orden = k === 'tipo' ? (a, b) => TIPOS.findIndex(t => t[0] === a) - TIPOS.findIndex(t => t[0] === b) : k === SUB ? (a, b) => { const o = v => v === 'P' ? 0 : v === 'S' ? 1 : 2; return o(a) - o(b) || cmp(subTxt(a), subTxt(b)); } : (a, b) => a === VACIO ? 1 : b === VACIO ? -1 : cmp(a, b);
   const L = [...n.keys()].sort(orden).filter(v => plano(valTxt(k, v)).includes(plano(q).trim()));
   $('#pop .opl').innerHTML = L.map(v => `<label><input type="checkbox" value="${esc(v === VACIO ? '' : v)}" ${F[k].has(v) ? 'checked' : ''}><span>${esc(valTxt(k, v))}</span><small>${n.get(v)}</small></label>`).join('') || '<div class="empty">Sin coincidencias</div>';
 }
@@ -195,12 +202,13 @@ const head = (small, title, act = '') => { $('#rt').innerHTML = `<small>${esc(sm
 /* ---------------- lista ---------------- */
 const selTipo = e => `<select class="tp ${e.tipo.replace(' ', '_')}" data-tipo="${e.id}" aria-label="Tipo de ${esc(e.empresa)}">${TIPOS.map(([v, t]) => `<option value="${v}" ${v === e.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
 const correo = c => c ? `<a class="ml" href="mailto:${esc(encodeURIComponent(c.toLowerCase()).replace(/%40/g, '@'))}">${esc(c.toLowerCase())}</a>` : '—';
+const chipS = e => { const p = padre(e), h = hijos(e.id); return (p ? `<span class="sbc">Subcontrato de <button type="button" data-edit="${p.id}" title="Abrir ${esc(nomC(p))}">${esc(p.empresa)}</button><br>${esc(p.contrato || 'sin contrato')}</span>` : '') + (h.length ? `<span class="sbc pr">Subcontrato${h.length > 1 ? 's' : ''}: ${h.map(x => `<button type="button" data-edit="${x.id}" title="Abrir ${esc(nomC(x))}">${esc(x.empresa)}</button>`).join(', ')}</span>` : ''); };
 const chipV = e => { const v = vigencia(e); return v ? `<span class="st ${v.c}">${v.t}</span>` : ''; };
 function vLista() {
   const emp = new Set(EM.map(e => e.empresa)).size;
   head(`${EM.length} contratos · ${emp} empresas`, 'Lista de empresas', `<button type="button" class="cta sm ghost2 xl" data-xls>${ICON.dl}Descargar Excel</button><button type="button" class="cta sm" data-go="nueva">${ICON.plus}Agregar empresa</button>`);
   $('#view').innerHTML = `<div class="fb"><div class="srch">${ICON.lupa}<input type="search" id="q" placeholder="Buscar empresa, contrato, persona o correo…" aria-label="Buscar" value="${esc(Q)}"></div>
-    <button type="button" class="cta sm ghost2 bfil" id="bf" aria-expanded="${VERF}"></button><span id="chs" style="display:contents"></span><span class="cnt" id="cnt" aria-live="polite"></span><div class="fgrid ${VERF ? 'on' : ''}" id="fg"></div></div><div id="res"></div>`;
+    <span class="fsub" id="fsub"></span><button type="button" class="cta sm ghost2 bfil" id="bf" aria-expanded="${VERF}"></button><span id="chs" style="display:contents"></span><span class="cnt" id="cnt" aria-live="polite"></span><div class="fgrid ${VERF ? 'on' : ''}" id="fg"></div></div><div id="res"></div>`;
   $('#q').oninput = e => { Q = e.target.value; pintarLista(); };
   $('#bf').onclick = () => { VERF = !VERF; $('#fg').classList.toggle('on', VERF); $('#bf').setAttribute('aria-expanded', VERF); };
   pintarLista();
@@ -211,15 +219,16 @@ function pintarLista() {
   $('#cnt').textContent = L.length === EM.length ? `${L.length} contratos` : `${L.length} de ${EM.length} contratos`;
   $('#bf').innerHTML = `${ICON.fil}Filtros${act.length ? ` (${act.length})` : ''}`;
   $('#chs').innerHTML = act.map(k => `<button type="button" class="fch" data-quitar="${k}" aria-label="Quitar filtro ${esc(LBL[k])}"><span>${esc(LBL[k].split(' / ')[0])}: ${esc(resumen(k))}</span><i>×</i></button>`).join('') + (act.length || Q ? '<button type="button" class="lnk" data-limpiar>Limpiar filtros</button>' : '');
-  $('#fg').innerHTML = COLS.filter(c => c[3]).map(c => botonF(c[0], c[0] === 'asesor' ? 'Asesor prevención' : c[1])).join('');
+  $('#fg').innerHTML = COLS.filter(c => c[3]).map(c => botonF(c[0], c[0] === 'asesor' ? 'Asesor prevención' : c[1])).join('') + botonF(SUB, 'Subcontratos');
+  $('#fsub').innerHTML = botonF(SUB, 'Subcontratos');
   const nada = '<div class="empty">Ninguna empresa coincide con los filtros. <button type="button" class="open" data-limpiar>Limpiar filtros</button></div>';
   if (ancha()) {
     $('#res').innerHTML = `<div class="vtw"><table class="vt"><colgroup>${COLS.map(c => `<col style="width:${c[2]}%">`).join('')}<col style="width:3.8%"></colgroup><thead><tr>${COLS.map(([k, t, , f]) =>
       `<th scope="col" aria-sort="${ORD.k === k ? (ORD.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="so" data-ord="${k}" title="Ordenar por ${esc(LBL[k])}">${t}${ORD.k === k ? `<span class="ar">${ORD.d > 0 ? '▲' : '▼'}</span>` : ''}</button>${f ? botonF(k) : '<div style="height:34px"></div>'}</th>`).join('')}<th><span style="display:block;height:58px"></span></th></tr></thead><tbody>${L.map(e =>
-      `<tr data-id="${e.id}" class="${NUEVA === e.id ? 'nv' : ''}"><td class="e1">${esc(e.empresa)}</td><td class="ct">${esc(e.contrato || '—')}</td><td>${selTipo(e)}</td><td>${esc(e.direccion || '—')}</td><td title="${esc(e.servicio)}"><div class="cl">${esc(e.servicio || '—')}</div></td><td class="nw">${fmt(e.inicio) || '—'}</td><td>${`<span class="nw">${fmt(e.termino) || 'Sin fecha'}</span><br>`}${chipV(e)}</td><td>${esc(e.admin_codelco || '—')}</td><td>${correo(e.correo_admin)}</td><td>${esc(e.asesor || '—')}<br>${e.correo_asesor ? correo(e.correo_asesor) : ''}</td><td><button type="button" class="ico" data-edit="${e.id}" title="Editar" aria-label="Editar ${esc(e.empresa)}, contrato ${esc(e.contrato)}">${ICON.edit}</button></td></tr>`).join('')}</tbody></table>${L.length ? '' : `<div style="padding:16px">${nada}</div>`}</div>`;
+      `<tr data-id="${e.id}" class="${NUEVA === e.id ? 'nv' : ''}"><td class="e1">${esc(e.empresa)}${chipS(e)}</td><td class="ct">${esc(e.contrato || '—')}</td><td>${selTipo(e)}</td><td>${esc(e.direccion || '—')}</td><td title="${esc(e.servicio)}"><div class="cl">${esc(e.servicio || '—')}</div></td><td class="nw">${fmt(e.inicio) || '—'}</td><td>${`<span class="nw">${fmt(e.termino) || 'Sin fecha'}</span><br>`}${chipV(e)}</td><td>${esc(e.admin_codelco || '—')}</td><td>${correo(e.correo_admin)}</td><td>${esc(e.asesor || '—')}<br>${e.correo_asesor ? correo(e.correo_asesor) : ''}</td><td><button type="button" class="ico" data-edit="${e.id}" title="Editar" aria-label="Editar ${esc(e.empresa)}, contrato ${esc(e.contrato)}">${ICON.edit}</button></td></tr>`).join('')}</tbody></table>${L.length ? '' : `<div style="padding:16px">${nada}</div>`}</div>`;
     if (pos) { const n = $('.vtw'); n.scrollLeft = pos[0]; n.scrollTop = pos[1]; }
   } else {
-    $('#res').innerHTML = L.length ? `<div class="ecs">${L.map(e => `<article class="ec ${NUEVA === e.id ? 'nv' : ''}"><div class="hd"><div><b>${esc(e.empresa)}</b><small>${esc(e.contrato || 'Sin N° de contrato')}</small></div><button type="button" class="ico" data-edit="${e.id}" aria-label="Editar ${esc(e.empresa)}, contrato ${esc(e.contrato)}">${ICON.edit}</button></div>${selTipo(e)}<p>${esc(e.servicio)}</p>
+    $('#res').innerHTML = L.length ? `<div class="ecs">${L.map(e => `<article class="ec ${NUEVA === e.id ? 'nv' : ''}"><div class="hd"><div><b>${esc(e.empresa)}</b><small>${esc(e.contrato || 'Sin N° de contrato')}</small>${chipS(e)}</div><button type="button" class="ico" data-edit="${e.id}" aria-label="Editar ${esc(e.empresa)}, contrato ${esc(e.contrato)}">${ICON.edit}</button></div>${selTipo(e)}<p>${esc(e.servicio)}</p>
       <dl><dt>Dirección</dt><dd>${esc(e.direccion || '—')}</dd><dt>Vigencia</dt><dd>${e.inicio || e.termino ? `${fmt(e.inicio) || '—'} a ${fmt(e.termino) || '—'}` : 'Sin fechas'} ${chipV(e)}</dd><dt>Adm. Codelco</dt><dd>${esc(e.admin_codelco || '—')}</dd><dt>Adm. EECC</dt><dd>${correo(e.correo_admin)}</dd><dt>Asesor prev.</dt><dd>${esc(e.asesor || '—')}<br>${e.correo_asesor ? correo(e.correo_asesor) : ''}</dd></dl></article>`).join('')}</div>` : nada;
   }
   if (NUEVA) { const n = $('.nv'); if (n) n.scrollIntoView({ block: 'nearest' }); NUEVA = null; }
@@ -242,12 +251,17 @@ const valores = k => [...new Set([...(k === 'direccion' ? DIRS : []), ...EM.map(
 function vFicha(id) {
   const o = id ? EM.find(e => e.id === id) : null;
   if (id && !o) { FORM = null; head('', 'Empresa no encontrada'); $('#view').innerHTML = `<div class="cd"><div class="empty">Esta empresa ya no está en el registro.</div><button type="button" class="cta sm lt wide" data-go="lista">Volver a la lista</button></div>`; return; }
-  if (!FORM || FORM.id !== id) FORM = { id, orig: o ? { ...o } : {}, f: Object.fromEntries(CAMPOS.map(k => [k, (o && o[k]) || ''])), version: o ? o.actualizado : null, dirty: false };
+  if (!FORM || FORM.id !== id) FORM = { id, orig: o ? { ...o } : {}, f: Object.fromEntries(CAMPOS.map(k => [k, (o && o[k]) || ''])), version: o ? o.actualizado : null, sub: !!(o && o[SUB]), dirty: false };
   const f = FORM.f, i = (k, ex = '', req) => `<label class="fld" data-c="${k}"><span>${LBL[k]}${req ? ' <em>*</em>' : ''}</span><input data-k="${k}" value="${esc(f[k])}" ${ex}><small class="er" hidden></small></label>`;
+  const fuera = new Set([id]); if (id) for (let n = 0; n !== fuera.size;) { n = fuera.size; EM.forEach(e => { if (fuera.has(e[SUB])) fuera.add(e.id); }); }
+  const prin = EM.filter(e => !fuera.has(e.id)).sort((a, b) => cmp(a.empresa, b.empresa) || cmp(a.contrato || '', b.contrato || '')), H = id ? hijos(id) : [];
   const dl = k => `<datalist id="dl_${k}">${valores(k).map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
   head(o ? `Contrato ${o.contrato || 'sin número'}` : 'Nuevo registro', o ? o.empresa : 'Agregar empresa', `<button type="button" class="cta sm ghost2" data-go="lista">${ICON.back}Volver a la lista</button>${o ? `<button type="button" class="cta sm danger" data-borrar>${ICON.trash}Eliminar</button>` : ''}`);
   $('#view').innerHTML = `<form id="ff" novalidate autocomplete="off">
    <section class="cd sec"><div class="sbar">Tipo de empresa</div><div class="fld" data-c="tipo"><div class="seg" role="radiogroup" aria-label="Tipo de empresa">${TIPOS.map(([v, t]) => `<button type="button" role="radio" class="${v.replace(' ', '_')}" data-seg="${v}" aria-checked="${f.tipo === v}">${t}</button>`).join('')}</div><small class="er" hidden></small></div></section>
+   <section class="cd sec"><div class="sbar">¿Es subcontrato?</div><div class="seg s2" role="radiogroup" aria-label="¿Es subcontrato?"><button type="button" role="radio" class="PERMANENTE" data-sub="0" aria-checked="${!FORM.sub}">Contrato principal</button><button type="button" role="radio" class="NO_PERMANENTE" data-sub="1" aria-checked="${FORM.sub}">Subcontrato</button></div>
+    <label class="fld" data-c="${SUB}" id="cps" ${FORM.sub ? '' : 'hidden'}><span>Subcontrato de (empresa y contrato ya registrados) <em>*</em></span><select data-k="${SUB}"><option value="">Elige la empresa y el contrato principal…</option>${prin.map(e => `<option value="${e.id}" ${String(e.id) === String(f[SUB]) ? 'selected' : ''}>${esc(nomC(e))}${e.servicio ? ' · ' + esc(e.servicio.length > 60 ? e.servicio.slice(0, 57) + '…' : e.servicio) : ''}</option>`).join('')}</select><small class="er" hidden></small></label>
+    ${H.length ? `<p class="hij">Tiene ${H.length === 1 ? 'un subcontrato' : H.length + ' subcontratos'}: ${H.map(x => `<a href="#/empresa/${x.id}">${esc(nomC(x))}</a>`).join(', ')}</p>` : ''}</section>
    <section class="cd sec"><div class="sbar">Empresa y contrato</div><div class="gr3">
     ${i('empresa', 'class="up" list="dl_empresa" maxlength="200"', 1).replace('class="fld"', 'class="fld w2"')}${i('contrato', 'inputmode="numeric" maxlength="40"')}
     <label class="fld w3" data-c="servicio"><span>${LBL.servicio}</span><textarea data-k="servicio" class="up" rows="2" maxlength="600">${esc(f.servicio)}</textarea></label>
@@ -258,23 +272,32 @@ function vFicha(id) {
    ${o ? `<div class="meta">${o.actualizado_por ? `Última modificación: ${esc(o.actualizado_por)}, ${new Date(o.actualizado).toLocaleString('es-CL', { dateStyle: 'long', timeStyle: 'short' })}` : 'Cargado desde la planilla de empresas permanentes'}</div>` : ''}
    ${['empresa', 'direccion', 'admin_codelco', 'asesor'].map(dl).join('')}
    <div class="savebar"><span class="msg" id="msg"></span><button type="submit" class="cta sm" id="gb">${ICON.save}${o ? 'Guardar cambios' : 'Agregar empresa'}</button></div></form>`;
-  $('#ff').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; f[k] = e.target.value; ensuciar(k); if (e.target.tagName === 'TEXTAREA') alto(e.target); });
+  $('#ff').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; f[k] = e.target.value; if (k === SUB) heredar(); ensuciar(k); if (e.target.tagName === 'TEXTAREA') alto(e.target); });
+  $('#ff').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; FORM.sub = b.dataset.sub === '1'; $$('[data-sub]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#cps').hidden = !FORM.sub; if (!FORM.sub) { f[SUB] = ''; $('#cps select').value = ''; } ensuciar(SUB); });
   $('#ff').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (!b) return; f.tipo = b.dataset.seg; $$('[data-seg]').forEach(x => x.setAttribute('aria-checked', x === b)); ensuciar('tipo'); });
   $('#ff').addEventListener('submit', e => { e.preventDefault(); guardar(); });
   alto($('textarea')); estadoGuardar();
 }
+/* al elegir el contrato principal completa solo los datos que estén vacíos */
+function heredar() {
+  const p = EM.find(e => e.id === +FORM.f[SUB]); if (!p) return;
+  const L = ['contrato', 'direccion', 'inicio', 'termino', 'admin_codelco'].filter(k => p[k] && !limpio(FORM.f[k]));
+  L.forEach(k => { FORM.f[k] = p[k]; $(`#ff [data-k="${k}"]`).value = p[k]; });
+  if (L.length) toast('Se completaron los datos vacíos con los del contrato principal. Revísalos antes de guardar.');
+}
 const alto = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
-function ensuciar(k) { FORM.dirty = CAMPOS.some(c => limpio(FORM.f[c]) !== limpio(FORM.orig[c])); marcar(k, ''); estadoGuardar(); }
+function ensuciar(k) { FORM.dirty = CAMPOS.some(c => limpio(FORM.f[c]) !== limpio(FORM.orig[c])) || FORM.sub !== !!FORM.orig[SUB]; marcar(k, ''); estadoGuardar(); }
 function estadoGuardar() { $('#msg').innerHTML = FORM.dirty ? '<b>Cambios sin guardar</b>' : FORM.id ? 'Sin cambios pendientes' : 'Completa los datos. Solo la empresa y el tipo son obligatorios.'; $('#gb').disabled = !FORM.dirty; }
 function marcar(k, t) { const c = $(`[data-c="${k}"]`), s = c && $('.er', c); if (!c) return; c.classList.toggle('miss', !!t); if (s) { s.textContent = t; s.hidden = !t; } }
 function validar() {
   const f = FORM.f, E = {}, mail = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/;
   if (!limpio(f.empresa)) E.empresa = 'Escribe el nombre de la empresa.';
   if (!f.tipo) E.tipo = 'Elige si es permanente, no permanente o proveedor.';
+  if (FORM.sub && !f[SUB]) E[SUB] = 'Elige de qué empresa y contrato es subcontrato.';
   ['correo_admin', 'correo_asesor'].forEach(k => { if (limpio(f[k]) && !mail.test(limpio(f[k]))) E[k] = 'El correo no parece válido.'; });
   if (f.inicio && f.termino && f.termino < f.inicio) E.termino = 'El término no puede ser anterior al inicio.';
   CAMPOS.forEach(k => marcar(k, E[k] || ''));
-  const p = CAMPOS.find(k => E[k]); if (p) { const c = $(`[data-c="${p}"]`); ($('input,textarea,button', c) || c).focus(); }
+  const p = CAMPOS.find(k => E[k]); if (p) { const c = $(`[data-c="${p}"]`); ($('input,textarea,select,button', c) || c).focus(); }
   return !p;
 }
 async function guardar(forzar, quedarse) {
@@ -299,12 +322,12 @@ async function guardar(forzar, quedarse) {
 }
 async function borrar() {
   const o = FORM && EM.find(e => e.id === FORM.id); if (!o) return;
-  if (await modal('¿Eliminar este registro?', `Se quitará <b>${esc(o.empresa)}</b>, contrato ${esc(o.contrato || 'sin número')}, de la lista. Queda anotado en Últimas modificaciones.`, [{ t: 'Eliminar', v: 1, cls: 'danger' }, { t: 'Cancelar', v: 0, cls: 'ghost2' }]) !== 1) return;
-  try { await rpc('emp_eliminar', { p_id: o.id, p_quien: QUIEN }); EM = EM.filter(e => e.id !== o.id); FORM.dirty = false; toast('Registro eliminado'); ir('lista'); } catch (e) { toast('No se pudo eliminar: ' + errTxt(e), true); }
+  if (await modal('¿Eliminar este registro?', `Se quitará <b>${esc(o.empresa)}</b>, contrato ${esc(o.contrato || 'sin número')}, de la lista. Queda anotado en Últimas modificaciones.${hijos(o.id).length ? ` Sus subcontratos (${hijos(o.id).map(x => esc(x.empresa)).join(', ')}) quedarán como contratos principales.` : ''}`, [{ t: 'Eliminar', v: 1, cls: 'danger' }, { t: 'Cancelar', v: 0, cls: 'ghost2' }]) !== 1) return;
+  try { await rpc('emp_eliminar', { p_id: o.id, p_quien: QUIEN }); if (hijos(o.id).length) await cargar().catch(() => {}); EM = EM.filter(e => e.id !== o.id); FORM.dirty = false; toast('Registro eliminado'); ir('lista'); } catch (e) { toast('No se pudo eliminar: ' + errTxt(e), true); }
 }
 
 /* ---------------- historial ---------------- */
-const corto = (k, v) => { v = v == null || v === '' ? '(vacío)' : FECHA[k] ? fmt(v) : k === 'tipo' ? tipoTxt(v) : String(v); return v.length > 60 ? v.slice(0, 57) + '…' : v; };
+const corto = (k, v) => { v = v == null || v === '' ? '(vacío)' : FECHA[k] ? fmt(v) : k === 'tipo' ? tipoTxt(v) : k === SUB ? subTxt(v) : String(v); return v.length > 60 ? v.slice(0, 57) + '…' : v; };
 async function historial() {
   $('#lgs').hidden = false; $('#lgd').hidden = false; $('#lgb').innerHTML = '<div class="loading">Cargando…</div>'; $('.lgx').focus();
   try {
@@ -335,7 +358,7 @@ async function excel() {
     await cargarExcelJS();
     const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('EECC', { views: [{ showGridLines: false, state: 'frozen', xSplit: 2, ySplit: 4 }], pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     const C = [['empresa', 'Empresa (Razón Social)', 33], ['contrato', 'Número de Contrato', 17], ['direccion', 'Dirección/Superintendencia', 45], ['servicio', 'Nombre Contrato (Servicio)', 87], ['inicio', 'Fecha inicio contrato', 14], ['termino', 'Fecha término contrato', 14],
-      ['correo_admin', 'Correo Administrador de Contrato EECC', 39], ['asesor', 'Nombre Asesor Prevención de Riesgos', 34], ['correo_asesor', 'Correo Asesor Prevención de Riesgos', 42], ['admin_codelco', 'Nombre Administrador Contrato Codelco', 42], ['tipo', 'Tipo de empresa', 18]];
+      ['correo_admin', 'Correo Administrador de Contrato EECC', 39], ['asesor', 'Nombre Asesor Prevención de Riesgos', 34], ['correo_asesor', 'Correo Asesor Prevención de Riesgos', 42], ['admin_codelco', 'Nombre Administrador Contrato Codelco', 42], ['tipo', 'Tipo de empresa', 18], [SUB, 'Subcontrato de', 40]];
     const rel = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c } }), b = { style: 'thin', color: { argb: 'FFD6DEE2' } }, borde = { top: b, left: b, bottom: b, right: b };
     ws.getColumn(1).width = 2; ws.getRow(1).height = 36; ws.getRow(2).height = 4; ws.getRow(3).height = 10; ws.getRow(4).height = 32;
     C.forEach(([, t, w], i) => {
@@ -344,7 +367,7 @@ async function excel() {
     });
     const t = ws.getCell('B1'); t.value = `EMPRESAS COLABORADORAS · DVEN ${new Date().getFullYear()}`; t.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } }; t.alignment = { vertical: 'middle' };
     L.forEach((e, j) => C.forEach(([k], i) => {
-      const c = ws.getCell(5 + j, i + 2), v = e[k];
+      const c = ws.getCell(5 + j, i + 2), v = k === SUB && e[k] ? subTxt(e[k]) : e[k];
       c.value = !v ? null : FECHA[k] ? new Date(v + 'T00:00:00Z') : k === 'contrato' && /^\d{1,15}$/.test(v) ? +v : v;
       if (FECHA[k]) c.numFmt = 'dd-mm-yyyy'; if (k === 'contrato') c.numFmt = '0';
       c.font = { name: 'Calibri', size: 10, color: { argb: 'FF36424A' } }; c.border = borde; c.alignment = { horizontal: FECHA[k] || k === 'contrato' || k === 'tipo' ? 'center' : 'left', vertical: 'middle' };
@@ -393,7 +416,7 @@ function sonar(k, vol) {
 }
 ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, sonidoIniciar, { capture: true, passive: true }));
 document.addEventListener('mouseover', e => {
-  const el = e.target.closest('.rail .rb, .kp button, .cta, .open, .ico, .fch, .lnk, .seg button');
+  const el = e.target.closest('.rail .rb, .kp button, .cta, .open, .ico, .fch, .lnk, .seg button, .sbc button');
   if (el === SND.ult) return; SND.ult = el; if (!el || el.disabled) return;
   const now = performance.now(); if (now - SND.t < 70) return; SND.t = now; sonar('pasar', .45);
 });
