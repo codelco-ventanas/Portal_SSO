@@ -116,7 +116,7 @@ function lista() {
   return filtradas().sort((a, b) => { const x = a[k] || '', y = b[k] || ''; if (!x !== !y) return x ? -1 : 1; return d * cmp(x, y) || cmp(a.empresa, b.empresa) || cmp(a.contrato || '', b.contrato || ''); });
 }
 const EST = [['ven', 'Vencidos'], ['30', 'Vencen en 30 días'], ['90', 'Vencen en 90 días']];
-const valTxt = (k, v) => v === VACIO ? '(Sin dato)' : k === 'tipo' ? tipoTxt(v) : k !== SUB ? v : v === 'P' ? 'Contratos principales' : v === 'S' ? 'Todos los subcontratos' : 'De ' + subTxt(v);
+const valTxt = (k, v) => v === VACIO ? (k === 'admin_codelco' ? 'Pendiente' : '(Sin dato)') : k === 'tipo' ? tipoTxt(v) : k !== SUB ? v : v === 'P' ? 'Contratos principales' : v === 'S' ? 'Todos los subcontratos' : 'De ' + subTxt(v);
 function resumen(k) {
   if (!activo(k)) return FECHA[k] ? 'Todas' : 'Todos';
   if (!FECHA[k]) return F[k].size === 1 ? valTxt(k, [...F[k]][0]) : `${F[k].size} elegidos`;
@@ -210,6 +210,7 @@ const head = (small, title, act = '') => { $('#rt').innerHTML = `<small>${esc(sm
 const selTipo = e => `<select class="tp ${e.tipo.replace(' ', '_')}" data-tipo="${e.id}" aria-label="Tipo de ${esc(e.empresa)}">${TIPOS.map(([v, t]) => `<option value="${v}" ${v === e.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
 const correo = c => c ? `<a class="ml" href="mailto:${esc(encodeURIComponent(c.toLowerCase()).replace(/%40/g, '@'))}">${esc(c.toLowerCase())}</a>` : '—';
 const chipS = e => { const p = padre(e), h = hijos(e.id); return (p ? `<span class="sbc">Subcontrato de <button type="button" data-edit="${p.id}" title="Abrir ${esc(nomC(p))}">${esc(p.empresa)}</button><br>${esc(p.contrato || 'sin contrato')}</span>` : '') + (h.length ? `<span class="sbc pr">Subcontrato${h.length > 1 ? 's' : ''}: ${h.map(x => `<button type="button" data-edit="${x.id}" title="Abrir ${esc(nomC(x))}">${esc(x.empresa)}</button>`).join(', ')}</span>` : ''); };
+const admC = e => e.admin_codelco ? esc(e.admin_codelco) : '<span class="st yep">Pendiente</span>';
 const chipV = e => { const v = vigencia(e); return v ? `<span class="st ${v.c}">${v.t}</span>` : ''; };
 function vLista() {
   const emp = new Set(EM.map(e => e.empresa)).size;
@@ -232,11 +233,11 @@ function pintarLista() {
   if (ancha()) {
     $('#res').innerHTML = `<div class="vtw"><table class="vt"><colgroup>${COLS.map(c => `<col style="width:${c[2]}%">`).join('')}<col style="width:3.8%"></colgroup><thead><tr>${COLS.map(([k, t, , f]) =>
       `<th scope="col" aria-sort="${ORD.k === k ? (ORD.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="so" data-ord="${k}" title="Ordenar por ${esc(LBL[k])}">${t}${ORD.k === k ? `<span class="ar">${ORD.d > 0 ? '▲' : '▼'}</span>` : ''}</button>${f ? botonF(k) : '<div style="height:34px"></div>'}</th>`).join('')}<th><span style="display:block;height:58px"></span></th></tr></thead><tbody>${L.map(e =>
-      `<tr data-id="${e.id}" class="${NUEVA === e.id ? 'nv' : ''}"><td class="e1">${esc(e.empresa)}${chipS(e)}</td><td class="ct">${esc(e.contrato || '—')}</td><td>${selTipo(e)}</td><td>${esc(e.direccion || '—')}</td><td title="${esc(e.servicio)}"><div class="cl">${esc(e.servicio || '—')}</div></td><td class="nw">${fmt(e.inicio) || '—'}</td><td>${`<span class="nw">${fmt(e.termino) || 'Sin fecha'}</span><br>`}${chipV(e)}</td><td>${esc(e.admin_codelco || '—')}</td><td>${correo(e.correo_admin)}</td><td>${esc(e.asesor || '—')}<br>${e.correo_asesor ? correo(e.correo_asesor) : ''}</td><td><button type="button" class="ico" data-edit="${e.id}" title="Editar" aria-label="Editar ${esc(e.empresa)}, contrato ${esc(e.contrato)}">${ICON.edit}</button></td></tr>`).join('')}</tbody></table>${L.length ? '' : `<div style="padding:16px">${nada}</div>`}</div>`;
+      `<tr data-id="${e.id}" class="${NUEVA === e.id ? 'nv' : ''}"><td class="e1">${esc(e.empresa)}${chipS(e)}</td><td class="ct">${esc(e.contrato || '—')}</td><td>${selTipo(e)}</td><td>${esc(e.direccion || '—')}</td><td title="${esc(e.servicio)}"><div class="cl">${esc(e.servicio || '—')}</div></td><td class="nw">${fmt(e.inicio) || '—'}</td><td>${`<span class="nw">${fmt(e.termino) || 'Sin fecha'}</span><br>`}${chipV(e)}</td><td>${admC(e)}</td><td>${correo(e.correo_admin)}</td><td>${esc(e.asesor || '—')}<br>${e.correo_asesor ? correo(e.correo_asesor) : ''}</td><td><button type="button" class="ico" data-edit="${e.id}" title="Editar" aria-label="Editar ${esc(e.empresa)}, contrato ${esc(e.contrato)}">${ICON.edit}</button></td></tr>`).join('')}</tbody></table>${L.length ? '' : `<div style="padding:16px">${nada}</div>`}</div>`;
     if (pos) { const n = $('.vtw'); n.scrollLeft = pos[0]; n.scrollTop = pos[1]; }
   } else {
     $('#res').innerHTML = L.length ? `<div class="ecs">${L.map(e => `<article class="ec ${NUEVA === e.id ? 'nv' : ''}"><div class="hd"><div><b>${esc(e.empresa)}</b><small>${esc(e.contrato || 'Sin N° de contrato')}</small>${chipS(e)}</div><button type="button" class="ico" data-edit="${e.id}" aria-label="Editar ${esc(e.empresa)}, contrato ${esc(e.contrato)}">${ICON.edit}</button></div>${selTipo(e)}<p>${esc(e.servicio)}</p>
-      <dl><dt>Dirección</dt><dd>${esc(e.direccion || '—')}</dd><dt>Vigencia</dt><dd>${e.inicio || e.termino ? `${fmt(e.inicio) || '—'} a ${fmt(e.termino) || '—'}` : 'Sin fechas'} ${chipV(e)}</dd><dt>Adm. Codelco</dt><dd>${esc(e.admin_codelco || '—')}</dd><dt>Adm. EECC</dt><dd>${correo(e.correo_admin)}</dd><dt>Asesor prev.</dt><dd>${esc(e.asesor || '—')}<br>${e.correo_asesor ? correo(e.correo_asesor) : ''}</dd></dl></article>`).join('')}</div>` : nada;
+      <dl><dt>Dirección</dt><dd>${esc(e.direccion || '—')}</dd><dt>Vigencia</dt><dd>${e.inicio || e.termino ? `${fmt(e.inicio) || '—'} a ${fmt(e.termino) || '—'}` : 'Sin fechas'} ${chipV(e)}</dd><dt>Adm. Codelco</dt><dd>${admC(e)}</dd><dt>Adm. EECC</dt><dd>${correo(e.correo_admin)}</dd><dt>Asesor prev.</dt><dd>${esc(e.asesor || '—')}<br>${e.correo_asesor ? correo(e.correo_asesor) : ''}</dd></dl></article>`).join('')}</div>` : nada;
   }
   if (NUEVA) { const n = $('.nv'); if (n) n.scrollIntoView({ block: 'nearest' }); NUEVA = null; }
 }
