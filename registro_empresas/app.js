@@ -486,7 +486,7 @@ $('#lgsc').addEventListener('click', async () => {
   OCUPADO = true; b.disabled = true; b.textContent = 'Enviando…'; $('#lgerr').textContent = '';
   let r; try { r = await llamar('mup_solicitar', { p_correo: us }); } catch (e) { console.error(e); r = { error: RED }; }
   OCUPADO = false; b.disabled = false; b.textContent = 'Solicitar clave'; m.classList.toggle('no', !r.ok);
-  m.innerHTML = r.ok ? `${r.reciente ? 'Hace un momento enviamos' : 'Enviamos'} un correo a <b>${esc(r.correo)}</b> con el enlace para crear tu clave. Vence en 24 horas. Cuando la crees, vuelve a esta página. Si no llega en unos minutos, revisa el correo no deseado.` : esc(r.error || RED);
+  m.innerHTML = r.ok ? `${r.reciente ? 'Hace un momento enviamos' : 'Enviamos'} un correo a <b>${esc(r.correo)}</b> con el enlace para crear tu clave de ingreso a las aplicaciones del Portal SSO. Vence en 24 horas. Cuando la crees, vuelve a esta página. Si no llega en unos minutos, revisa el correo no deseado.` : esc(r.error || RED);
   m.scrollIntoView({ block: 'nearest' });
 });
 /* si mientras tanto ingresa en el MUP o crea su clave en otra pestaña, entra aquí sin escribirla de nuevo */
